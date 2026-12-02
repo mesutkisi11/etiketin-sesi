@@ -84,7 +84,47 @@ Bu dosya projenin ham hikâyesi: ne yaptık, neden yaptık, ne ters gitti, nası
 
 ---
 
+## 3 Aralık 2026
+
+### ★ Takvim sıkıştırma kararı: Nisan'dan Ocak ortasına
+**Ne:** Bitiş hedefi 4 Nisan 2027'den 15 Ocak 2027'ye çekildi.
+**Nasıl:**
+- Morf kararı çıktığı gece 40 ses üretilecek; deney uygulaması aynı günlerde kurulacak.
+- Ön eleme ve pilot tek bir 10 kişilik, 3 günlük tura indirildi.
+- Analiz kodu veri gelmeden, sahte veriyle yazıldı.
+- Ayrımlama ek görevi bu sürümden çıkarıldı.
+**Neden:** Uzun bir takvim, kişisel bir projede ivme kaybı demek. Sıkıştırırken bir hipotezin testini zayıflatıp zayıflatmadığımızı da tek tek kontrol ettik.
+**Bedeli:** Küçük pilot, belirsizlik ölçümünü (H_cu) gürültülü yapıyor. Çözüm önerisi: H_cu'yu ana deneydeki etiketsiz seslerden toplamak. Ayrıca katılımcı sayısı pilotla ayarlanamayacağı için önceden sabitlendi: hedef 120, alt sınır 90. Toplama 10 Ocak'ta ya da 120 kişiye ulaşınca duruyor; "yeterince anlamlı çıktı mı?" diye bakıp erken durmak yok.
+
+### ★ Güç analizi yeniden: tasarımı doğru modelleyince tablo değişti
+**Ne:** Simülasyonu gerçek tasarıma göre yeniden yazdık: etiket çift başına atanıyor, belirsizlik morf düzeyinden geliyor ve analiz çift içinde yapılıyor.
+**Sonuç:** Orta etkide H2'nin gücü 120 kişiyle 0.94, 90 kişiyle 0.92, 60 kişiyle 0.84. Ama H3'ün ("pürüzlü seslerde etiket etkisi sınırlı") gücü 120 kişiyle bile ~0.30.
+**Anlamı:** H3'ü baştan "keşif" olarak raporlayacağız. Sonuç çıkmazsa bunun "etki yok" değil "ölçecek güç yoktu" anlamına geldiğini şimdiden yazmış olduk.
+
+### ★ Sahte veri, gerçek bir hatayı yakaladı
+**Ne:** Bilinen parametrelerle 120 kişilik sahte bir veri seti ürettik ve analiz hattını uçtan uca çalıştırdık.
+**Sorun 1:** Karışık model yakınsamadı. lbfgs, Powell ve Nelder-Mead yöntemlerini karşılaştırdık. Son ikisi aynı noktaya yakınsadı ve Powell daha hızlıydı (21 sn), bu yüzden ona geçtik.
+**Sorun 2, asıl ilginç olan:** Gerçekte "pürüzlülük etiket etkisini azaltır" (η = −0.15) olarak kurduğumuz veride, model ters işaretli bir sonuç verdi (+0.17).
+**Neden:** Pürüzlülük sesler arasında değil, büyük ölçüde 8 ses çifti arasında değişiyor. Çiftlerin etiket etkisindeki rastgele farklar, pürüzlülüğün etkisi gibi görünüyordu. Çift başına etiket etkisi modele eklenince sonuç doğru yöne döndü (−0.07) ve ses başına analizle tutarlı hale geldi.
+**Neden ilginç:** Bu hata gerçek veride çıksaydı, "pürüzlü seslerde etiket daha etkili" diye yanlış bir bulgu yazabilirdik. Sahte veri, gerçeği bildiğimiz için hatayı görmemizi sağladı.
+**Diğer gözlemler:**
+- Model, gerçek etiket etkisini makul doğrulukla buldu (gerçek ortalama Δ 0.41, tahmin 0.36–0.40). Ses başına tahminlerle gerçek değerler arasındaki korelasyon r = 0.85.
+- Deneyden sonra verisini geri çeken iki katılımcı otomatik olarak çıkarıldı.
+- Tahmin modellerinin (A, B, C) skoru sahte veride negatif çıktı. Bu kısmen sahte verinin kendisinden: orada akustik özelliklerin çoğu puanı etkilemiyor. Ama bir uyarı da taşıyor: her seferinde bir çifti tümüyle dışarıda bırakan test, 8 çiftle çok sert. Gerçek veride de "yapay zekâ tahmin edemedi" sonucu çıkabilir.
+
+### ★ Türkçe katılımcı mı, hızlı katılımcı mı?
+**Ne:** Ücretli platformları araştırdık.
+**Bulgu:** En yaygın akademik platform Prolific, Türkiye'de yaşayan katılımcıları kabul etmiyor. Türkçe konuşan katılımcılar yalnızca yurt dışında yaşayanlar olabilir ve sayıları açık değil. İngilizce etiketlerle Prolific'te 120 kişi birkaç saatte toplanabilir; maliyet yaklaşık £320–515. Türkiye'deki ticari panellerde fiyat teklifle belirleniyor; kaba tahmin €600–1.500.
+**İkilem:** Hız mı, "Türk dinleyicilerle ilk veri" katkısı mı? Karar Mesut'ta.
+
+### Paylaşım sızıntısı kuralı
+**Ne:** Katılımcıların büyük kısmı LinkedIn çevresinden gelecek. "Bu yağmur mu, kızartma mı?" gibi bir paylaşım deneyin sırrını, yani bazı etiketlerin kasıtlı olarak yanlış olduğunu açık eder.
+**Karar:** Veri toplama kapanana kadar ses örnekleri, etiket manipülasyonu ve morf yöntemi paylaşılmayacak. Depo da o zamana kadar gizli kalacak. Şeffaflık, deneyi bozmayacak bir sırayla yapılacak.
+
+---
+
 ## Açık sorular / sıradaki adım
 
 - **Kör dinleme bekleniyor.** Sonuçlar gelince morf yöntemi seçilecek: doğrusal mı, slerp mi, yoksa composable guidance mı denenmeli? Düzeyler eşit aralıklı mı olmalı, yoksa geçiş bölgesinde mi sıklaşmalı?
 - Yöntem onaylanmadan diğer 7 çift üretilmeyecek.
+- Karar bekleyenler: dil ve toplama senaryosu (A: Türkçe/ücretsiz, B1: İngilizce/Prolific, B2: Türkçe/ticari panel), puan ölçeği (1–7 mi 0–100 kaydırıcı mı), önerilen kesintiler (kontrol sesleri, uyarılma puanı, her denemede inanç sorusu, CLAP).

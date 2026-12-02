@@ -13,3 +13,7 @@ data/raw/
 
 # kör dinleme kopyaları ve anahtarı (make_blind_test.py ile yeniden üretilir)
 stimuli/**/kor/
+
+# sahte veri ve raporlar (analysis/fake_data.py ve analysis/report.py ile yeniden üretilir)
+data/sahte/
+reports/

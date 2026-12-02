@@ -22,9 +22,9 @@ Tasarım gerekçeleri ve v1 planına yapılan değişiklikler: [docs/tasarim-inc
 ```
 stimuli/     prompts.yaml, generate.py (anlamsal morf), mix_normalize.py
 features/    extract.py — MoSQITo + librosa akustik özellikler
-analysis/    hcu.py (nedensel belirsizlik), power_sim.py (güç analizi)
+analysis/    hcu.py, power_sim.py, fake_data.py (sahte veri), report.py (tek komutla rapor)
 experiment/  web tabanlı deney uygulaması (Faz 2)
-model/       tahmin modelleri ve SHAP (Faz 4)
+model/       predict.py — tahmin modelleri A/B/C ve SHAP
 data/        anonim veriler
 paper/       makale taslağı ve figürler
 docs/        tasarım notları
@@ -59,8 +59,14 @@ python features/extract.py stimuli/final data/features.csv
 python analysis/hcu.py data/screening_coded.csv data/hcu.csv
 
 # 5. Güç analizi (varsayımlar parametre olarak verilebilir)
-python analysis/power_sim.py --sounds 24 40 --participants 120 240
+python analysis/power_sim.py --sounds 40 --participants 90 120
+
+# 6. Analiz hattı: önce sahte veriyle dene, gerçek veri gelince klasörü değiştir
+python -m analysis.fake_data data/sahte
+python -m analysis.report data/sahte reports/sahte      # rapor.md + figurler/
 ```
+
+Deney uygulamasının üreteceği dosya biçimi `analysis/fake_data.py` dosyasının başında tanımlı.
 
 ## Lisans
 

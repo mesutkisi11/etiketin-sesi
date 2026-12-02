@@ -140,26 +140,131 @@ Woods ve ark.'nın (2017) karşı faz testi yaygın, ama Milne ve ark. (2021), d
 
 ---
 
-## Takvim (2 Aralık 2026'da yeniden hesaplandı)
+## Takvim sıkıştırma kararları (3 Aralık 2026)
 
-Etik kurul adımı çıktığı için uyaran üretimini bekletecek bir şey kalmadı; Faz 1, 25 Ocak'tan önceye çekildi. Faz 0'ın çoğu bitti: tasarım kararları, Hugging Face erişimi, yerel GPU'da üretim, ilk morf testi ve GitHub deposu.
+Hedef: **15 Ocak 2027.** Önceki hesap 4 Nisan 2027'yi gösteriyordu.
 
-| Aşama | Tarih | Çıktı | Paylaşım |
-|---|---|---|---|
-| 1a. Morf yöntemi | 3–20 Ara | Kör dinleme, yöntem kararı (gerekirse composable guidance denemesi) | LinkedIn duyurusu |
-| 1b. 40 ses | 21 Ara – 10 Oca | 8 çiftin üretimi, tohum seçimi, pürüzlülük ve seviye kontrolü | Medium yazı 1 + kısa video |
-| 1c. Anketler ve deney uygulaması | 11–24 Oca | Ön eleme, etiket değerlik anketi; onam, debriefing ve atla/bitir ekranları | — |
-| 2. Ön eleme + pilot | 25 Oca – 7 Şub | H_cu, 10 kişilik pilot, OSF ön kaydı | — |
-| 3. Veri toplama | 8–28 Şub | En az 120 katılımcı | Katılımcı çağrısı |
-| 4. Analiz + model | 1–14 Mar | H1–H4, figürler | Medium yazı 2 |
-| 5. Yazma + yayın | 15 Mar – 4 Nis | Rapor, yazı 3, Zenodo DOI | Final paylaşımı |
-| Tampon | 5–18 Nis | Katılımcı toplama ya da morf yöntemi gecikirse | — |
+### Paralel çalışma
+Morf kararı çıktığı gece 40 ses üretilir (8 çift × 5 düzey × ~5 tohum ≈ 200 ses, ~2 saat GPU). Ertesi gün tohum seçimi, seviye ve pürüzlülük kontrolü yapılır. Deney uygulaması aynı günlerde kurulur. Uygulamada şu ekranlar olacak:
+- Onam ve "18 yaşından büyüğüm" onayı
+- Kulaklık testi
+- Etiketli dinleme ve puanlama
+- Atla / bitir seçenekleri
+- Bilgilendirme (debriefing), "verimi kullanmayın" seçeneği ve geri çekme kodu
 
-**Gerçekçi bitiş: 4 Nisan 2027, en geç 18 Nisan 2027.** Eski plan 18 Nisan'da bitiyordu ve buna kurul süresi (haftalar ya da aylar, belirsiz) ekleniyordu. Artık kritik yol katılımcı toplama. Varsayım: Aralık–Ocak'ta haftada birkaç saat çalışılıyor. Haftada 1–2 saatle kalınırsa Faz 1 25 Ocak'a taşar ve bitiş tampona, yani 18 Nisan'a kayar.
+Uygulamanın üreteceği dosya biçimi analiz hattıyla sabitlendi (`analysis/fake_data.py` başındaki sütun listesi).
+
+### Ön eleme ve pilot tek turda: H2'yi zayıflatır mı?
+Pilot **10 kişi / 3 gün** olacak. Değerlendirme:
+- **H2'nin ana testi zayıflamaz.** Belirsizlik morf düzeyiyle manipüle ediliyor; ana test (L × A) H_cu'ya ihtiyaç duymuyor. Güncellenmiş simülasyon (`analysis/power_sim.py`, etiket çift başına, çift sabit etkili) bunu gösteriyor. Orta etkide (γ = 0.25) H2'nin gücü 60 kişiyle 0.84, 90 kişiyle 0.92, 120 kişiyle 0.94. Küçük etkide (γ = 0.15) 120 kişiyle bile 0.56. H3'ün gücü 120 kişiyle ~0.30, yani H3 düşük güçlü ve keşif niteliğinde raporlanmalı.
+- **Zayıflayan şey manipülasyon kontrolü.** 10 kişiden hesaplanan H_cu çok gürültülü: bir sese en fazla 10 farklı yanıt düşer ve Miller–Madow düzeltmesi bile büyük sapma bırakır. **Öneri:** H_cu'yu ana deneydeki *etiketsiz* denemelerden toplamak. Her katılımcı 2–3 çifti etiketsiz duyuyor. Bu seslerden sonra "Bu ses neydi?" sorusu eklenirse, 120 kişiyle her ses için ~40 yanıt çıkar. Pilot yalnızca kabaca bir devam/dur kararı verir: α = 0.5 sesleri gerçekten daha belirsiz mi?
+- **Sıra kuralı:** Pilotta önce etiketsiz serbest tanıma, sonra etiketli akış provası gelir. Ters sıra, tanıma yanıtlarını etiketlere kaydırır.
+- **Değerlik anketi aynı turda olmamalı.** Sesleri dinleyen kişi, "kızartma" etiketini az önce duyduğu yapay ses üzerinden puanlar. Etiketleri sesten önce okutmak da serbest tanımayı etiket listesine yönlendirir. **Öneri:** Değerlik anketi ses içermeyen, 2 dakikalık ayrı bir bağlantı olsun ve deneye katılmayacak kişilere dağıtılsın. Hedef en az 30 kişi.
+- Pilot katılımcıları ana deneye alınmaz (madde 11).
+- Pilotun eski görevlerinden biri, güç analizi için varyans tahmini yapmaktı. 10 kişi buna yetmez. Bu yüzden N önceden sabitlenir: **hedef 120, alt sınır 90**. Durdurma kuralı ön kayda yazılır: 10 Ocak'ta ya da 120 kişiye ulaşınca toplama durur, hangisi önce gelirse. Veri gelirken "yeterli mi?" diye bakıp durmak (optional stopping) yok.
+
+### Analiz hattı hazır
+`python -m analysis.fake_data data/sahte` sahte veri üretir. `python -m analysis.report data/sahte reports/sahte` tek komutla şunları çalıştırır:
+- Karışık model (H1–H3, Holm düzeltmesi)
+- Ses başına Δ ve %95 GA
+- H_cu manipülasyon kontrolü
+- Modeller A/B/C (bir çift dışarıda çapraz doğrulama) ve SHAP (çiftler üzerinden bootstrap)
+- 6 figür ve `rapor.md`
+
+Gerçek veri geldiğinde ilk argüman `data/gercek` olur. Geri çekilen katılımcılar (`geri_cekme.csv` ya da `veri_kullanilmasin = 1`) otomatik çıkarılır. Sahte veri raporu her başlıkta "SAHTE VERİ" diye işaretlenir ve depoya girmez.
+
+### Kapsam
+- **3.4 Ayrımlama ek görevi: isteğe bağlı, bu sürümde yok.**
+- Kesilmesi önerilen ama **karar bekleyen** maddeler:
+  1. **ESC-50/FSD50K kontrol sesleri (8–10 ses):** Morfun α = 0 ve α = 1 uçları zaten "net ses" işlevi görüyor. Bunlar oturumu %20–25 uzatır ve hiçbir hipotez test etmez.
+  2. **Uyarılma puanı:** Hiçbir hipotezde yok, her denemeyi uzatıyor. Kesilirse oturum ~4 dakika kısalır, bu da tamamlama oranını artırır.
+  3. **Her denemede "etikete inanç" sorusu:** Madde 12'deki şüphe birikimi riskine karşı yalnızca deney sonunda, çift başına bir kez sorulsun.
+  4. **CLAP etiket–ses uyumu:** ~600 MB model indirmesi ve İngilizce çeviri gerektiriyor. Model B şimdilik morf düzeyinden hesaplanan uyumu kullanıyor. `clap_*` sütunları eklenirse hat bunları otomatik alır.
+  5. **H_cu kodlaması:** İkinci kodlayıcı olarak açıkça beyan edilmiş bir LLM kullanılabilir. Mesut rastgele 200 yanıtı kodlar ve κ raporlanır.
+- **Paylaşım sızıntısı kuralı:** Katılımcılar büyük olasılıkla LinkedIn çevresinden gelecek. Bu yüzden veri toplama kapanana kadar şunlar paylaşılmaz: "yağmur mu kızartma mı" videosu, morf sesleri, etiket manipülasyonu ve Medium yazı 1. Önceki paylaşımlar yalnızca süreçten genel olarak söz eder. GitHub deposu da kapanışa kadar gizli kalır.
+
+---
+
+## Takvim (3 Aralık 2026'da yeniden hesaplandı)
+
+**Ortak kısım (bütün senaryolar):**
+
+| Tarih | İş |
+|---|---|
+| 3 Ara | Kör dinleme (Mesut) |
+| 4 Ara | Morf kararı. Composable guidance denemesi gerekirse +2 gün, tüm takvim kayar |
+| 4–5 Ara (gece) | 40 sesin üretimi |
+| 6 Ara | Tohum seçimi, seviye ve pürüzlülük kontrolü, özellik çıkarımı |
+| 4–10 Ara | Deney uygulaması (paralel), ön kayıt taslağı; değerlik anketi bağlantısı açılır |
+| 11–13 Ara | Pilot: 10 kişi / 3 gün |
+| 14 Ara | Düzeltmeler + OSF ön kaydı (N = 120, alt sınır 90, durdurma kuralı) |
+
+**Senaryo A: Türkçe, yalnızca ücretsiz kanallar**
+
+| Tarih | İş |
+|---|---|
+| 15 Ara – 10 Oca | Veri toplama. Yılbaşı tatilinde (24 Ara – 3 Oca) akış düşük |
+| 11 Oca | Durdurma: ≥ 90 kişi varsa analize geçilir. Yoksa toplama 24 Ocak'a uzar |
+| 11–12 Oca | Analiz (tek komut) ve yorum |
+| 13–15 Oca | Yazılar ve final paylaşımı |
+
+Bitiş: 90 kişiye ulaşılırsa **15 Ocak**, ulaşılmazsa ~26 Ocak.
+
+**Senaryo B1: İngilizce etiketler, Prolific**
+
+| Tarih | İş |
+|---|---|
+| 15 Ara | 10 kişilik yumuşak başlangıç, sorun yoksa 120 kişiye açılır (birkaç saat – 2 gün) |
+| 17–18 Ara | Analiz |
+| 19 Ara – 15 Oca | Yazılar, tatile rahat sığar |
+
+Bitiş: veri ve analiz **18 Aralık**, yayın 15 Ocak'a kadar.
+
+**Senaryo B2: Türkçe, ticari panel (Türkiye)**
+Teklif hemen istenir (3–10 Ara). Toplama 15 Ara – 8 Oca arasında yapılır; panel tatilde yavaşlayabilir. Bitiş ~15 Ocak ama belirsiz. Uzun ve kulaklıklı bir dinleme görevi, panellerin standart kısa anket ürünü değil; kalite ve yarıda bırakma riski yüksek.
+
+---
+
+## Katılımcı toplama planı
+
+### Senaryo A: ücretsiz kanallar
+- **LinkedIn'de 3 paylaşım:** 15 Ara (başlangıç), 22 Ara (tatil öncesi hatırlatma), 5 Oca (son çağrı, o ana kadarki sayıyla). Her paylaşımın ilk saatinde yorumlara yanıt verilir.
+- **Birebir mesaj:** 15–20 kişiye "katılır ve paylaşır mısın?" diye yazılır. Bu genellikle en verimli kanal.
+- **Gruplar:** 3–5 öğrenci ya da topluluk grubu (WhatsApp, Discord, Telegram), X ve Instagram hikâyesi. Reddit r/Turkey için önce kurallar kontrol edilir.
+- **Kartopu:** Deney sonunda "paylaş" bağlantısı gösterilir.
+- **Kaba hesap (varsayım, doğrulanmadı):** Paylaşım başına 1.500–3.000 gösterim, %2 tıklama ve %60 tamamlama, paylaşım başına ~18–36 kişi eder. Üç paylaşım, birebir mesajlar ve gruplarla birlikte beklenti 80–150 kişi. Belirsizlik büyük, bu yüzden alt sınır 90 tutuldu.
+
+**Duyuru metni (hipotezi ele vermez):**
+
+> 🎧 15–20 dakikanızı bir ses deneyine ayırır mısınız?
+>
+> Yapay zekâ ile kişisel bir algı araştırması yürütüyorum: günlük seslerin nasıl algılandığını ölçüyorum. Kulaklıkla ve sessiz bir ortamda yapılıyor. Ad, e-posta gibi hiçbir kişisel bilgi toplanmıyor. 18 yaş ve üzeri herkes katılabilir; istediğiniz an bırakabilir, rahatsız eden sesi atlayabilirsiniz.
+>
+> Deney bittiğinde sonuçları ve sürecin tamamını burada ve GitHub'da açıkça paylaşacağım.
+>
+> 👉 [bağlantı]
+>
+> Paylaşırsanız çok yardımcı olur: hedef 120 kişi, şu an X kişiyiz.
+
+### Senaryo B: ücretli platform
+- **Prolific'te Türkiye desteklenmiyor.** Türkçe konuşan katılımcılar yalnızca desteklenen ülkelerde (ör. Almanya, Hollanda, İngiltere) yaşayanlar olabilir. Sayıları kamuya açık değil; ücretsiz araştırmacı hesabındaki filtre gösterir. Ayrıca iki dilli yurt dışı nüfusu, Türkiye'deki dinleyicilerden farklı bir örneklem.
+- **Prolific maliyeti (20 dk, 120 kişi):**
+  - Ödül saat başı £6 (asgari) ile £9 (önerilen) arasında, kişi başı £2–3.
+  - Hizmet bedeli %33,3 (akademik) ya da %42,8 (kurumsal). Kişisel hesaba hangisinin uygulanacağı hesap açılınca görülür.
+  - Toplam yaklaşık **£320–515**. Kalite elemesi payı için 132 kişi alınırsa ~£350–565. KDV olabilir.
+- **Türkiye'de ticari panel** (Cint, Toluna, Pollfish): Fiyat teklifle belirleniyor. Pollfish'in kısa anketler için taban fiyatı yanıt başına $0,95. Çevrim içi araştırma yanıtı için 2026 piyasa ortalaması €12,54. 20 dakikalık dinleme görevi için kaba aralık 120 × €5–13 ≈ **€600–1.500**. Teklif almadan kesin değil.
+- **Prolific'te doğrulanmamış bir risk:** Aldatma içeren ve kurumsal etik onayı olmayan kişisel bir çalışmayı kabul edip etmedikleri, hesap açılırken kontrol edilmeli.
+
+### Etiketleri İngilizceye çevirmek
+- **Hız:** En güçlü hızlandırıcı. Prolific'in ana havuzu (ABD ve İngiltere, 90 günde ~185 bin aktif kişi) 120 kişiyi saatler içinde doldurur; tatil fark etmez.
+- **Katkı:** "Türkçe etiketlerle ilk veri seti" katkısı kaybolur. Çekirdek katkılar dile bağlı değil: morf ile nedensel H2 testi, belirsiz uyaran üretme yöntemi ve etiket duyarlılığı tahmini. İngilizce etiketler literatürle (Heller & Smith, 2022) karşılaştırmayı kolaylaştırır; CLAP için çeviri notu da gerekmez. Bedeli, Türk okuyucuya "Türk dinleyiciler" hikâyesinin zayıflaması.
+- **Dikkat:** Değerlik anketi de İngilizce yapılmalı, çünkü etiketlerin anlamı dile göre değişebilir. Örneğin promptta "bacon" var; "frying bacon" İngilizce konuşan biri için büyük olasılıkla hoş bir ses. İki dili tek çalışmada karıştırmak önerilmez: dil, etiket koşuluyla karışan bir değişken olur.
 
 ---
 
 ## Ek kaynaklar
+
+Katılımcı havuzu ve fiyat bilgileri 3 Aralık 2026'da şu sayfalardan alındı: [Prolific ödeme modeli](https://researcher-help.prolific.com/en/articles/445230-prolific-s-payment-model), [Prolific katılımcıları ve desteklenen ülkeler](https://researcher-help.prolific.com/en/articles/445224-who-are-the-participants-on-prolific), [Prolific katılımcı SSS (Türkiye istisnası)](https://www.prolific.com/participants-frequently-asked-questions), [Prolific Tea havuz istatistikleri](https://prolifictea.com/stats), [Pollfish fiyatlandırma](https://pricingsaas.com/companies/pollfish), [IBISWorld çevrim içi araştırma fiyat ortalaması](https://www.ibisworld.com/europe/procurement/online-market-research-services/53965181/).
 
 - Bregman, A. S. (1990). *Auditory Scene Analysis.* MIT Press.
 - McDermott, J. H., & Simoncelli, E. P. (2011). Sound texture perception via statistics of the auditory periphery. *Neuron, 71*(5), 926–940.
