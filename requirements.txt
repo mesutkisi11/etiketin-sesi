@@ -1,0 +1,15 @@
+numpy>=2.0
+scipy>=1.13
+pandas>=2.2
+pyyaml>=6.0
+soundfile>=0.12
+pyloudnorm>=0.1.1
+librosa>=0.10
+mosqito>=1.2
+statsmodels>=0.14
+matplotlib>=3.8
+diffusers>=0.32
+transformers>=4.44
+accelerate>=0.33
+sentencepiece>=0.2
+torchsde>=0.2.6

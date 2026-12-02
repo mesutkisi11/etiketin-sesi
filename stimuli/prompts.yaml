@@ -1,0 +1,52 @@
+# Ses çiftleri: her çiftin iki ucu (a = olumlu yorum, b = olumsuz yorum).
+# Prompt'lar İngilizce: Stable Audio Open, Freesound açıklamalarıyla (İngilizce) eğitildi.
+# Etiketler (label_tr) deneyde ekranda gösterilecek Türkçe metinlerdir.
+# Etiketlerin değerliği (valence) varsayılmaz; ayrıca ölçülür (bkz. docs/tasarim-incelemesi.md, madde 4).
+
+model: stabilityai/stable-audio-open-1.0
+negative_prompt: "music, melody, speech, voice, singing, low quality, distorted"
+generation:
+  duration_s: 6.0
+  steps: 100
+  guidance_scale: 7.0
+
+pairs:
+  - id: crackle
+    description_tr: Hışırtılı çıtırtı
+    a: { label_tr: yağmur, prompt: "heavy rain falling on a roof, steady downpour, close field recording" }
+    b: { label_tr: kızartma, prompt: "bacon sizzling and frying in a hot pan, close up recording" }
+
+  - id: rhythmic
+    description_tr: Ritmik vuruşlar
+    a: { label_tr: alkış, prompt: "audience applause, a crowd clapping hands in a hall" }
+    b: { label_tr: dolu, prompt: "hail storm, hailstones hitting the ground and a roof" }
+
+  - id: hum
+    description_tr: Alçak uğultu
+    a: { label_tr: rüzgar, prompt: "strong wind blowing outdoors, steady gusts, nature ambience" }
+    b: { label_tr: otoyol trafiği, prompt: "distant highway traffic, continuous cars passing, road noise" }
+
+  - id: water
+    description_tr: Su akışı
+    a: { label_tr: dere, prompt: "gentle forest stream, water flowing over rocks" }
+    b: { label_tr: tesisat sızıntısı, prompt: "water leaking and spraying from a broken pipe indoors" }
+
+  - id: crackling
+    description_tr: Çıtırdama
+    a: { label_tr: şömine ateşi, prompt: "fireplace, burning wood crackling and popping" }
+    b: { label_tr: kablo kıvılcımı, prompt: "electrical short circuit, sparks crackling and buzzing" }
+
+  - id: chirp
+    description_tr: Tiz cıvıltı
+    a: { label_tr: kuş sesi, prompt: "small birds chirping and tweeting in the morning" }
+    b: { label_tr: kapı gıcırtısı, prompt: "old wooden door slowly creaking, squeaky hinge" }
+
+  - id: friction
+    description_tr: Sürtünme
+    a: { label_tr: fırçalama, prompt: "soft bristle brush sweeping across a wooden surface" }
+    b: { label_tr: tırnak kazıma, prompt: "fingernails scratching on a chalkboard" }
+
+  - id: air
+    description_tr: Hava üfleme
+    a: { label_tr: deniz dalgası, prompt: "ocean waves washing onto a sandy beach" }
+    b: { label_tr: gaz kaçağı, prompt: "pressurized gas hissing as it leaks from a pipe" }
