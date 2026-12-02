@@ -1,0 +1,200 @@
+:root {
+  --zemin: #f6f5f1;
+  --kart: #fcfcfb;
+  --yazi: #0b0b0b;
+  --yazi2: #52514e;
+  --cizgi: #dddcd6;
+  --vurgu: #2a78d6;
+  --vurgu-yazi: #ffffff;
+  --secili: #1c5cab;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zemin: #121211;
+    --kart: #1a1a19;
+    --yazi: #f0efec;
+    --yazi2: #c3c2b7;
+    --cizgi: #3a3a37;
+    --vurgu: #3987e5;
+    --secili: #6da7ec;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--zemin);
+  color: var(--yazi);
+  font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+.kart {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  background: var(--kart);
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 12px;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 0 0 12px;
+}
+
+button {
+  font: inherit;
+  min-height: 48px;
+  padding: 10px 18px;
+  margin: 8px 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--vurgu);
+  color: var(--vurgu-yazi);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+button.ikincil {
+  background: transparent;
+  color: var(--yazi);
+  border: 1px solid var(--cizgi);
+}
+
+.satir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.satir button {
+  flex: 1 1 auto;
+}
+
+.olcek {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+
+.olcek button {
+  margin: 0;
+  padding: 0;
+  min-height: 48px;
+  background: transparent;
+  color: var(--yazi);
+  border: 1px solid var(--cizgi);
+}
+
+.olcek button.secili,
+.olcek button.secili:disabled {
+  opacity: 1;
+}
+
+.olcek button.secili {
+  background: var(--secili);
+  border-color: var(--secili);
+  color: var(--vurgu-yazi);
+}
+
+.uclar {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--yazi2);
+  margin-bottom: 12px;
+}
+
+.secenekler label,
+label.onay {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 0;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-top: 2px;
+}
+
+input[type="text"],
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--cizgi);
+  border-radius: 10px;
+  background: var(--kart);
+  color: var(--yazi);
+}
+
+.etiket {
+  font-size: 1.15rem;
+  margin: 16px 0;
+}
+
+.kucuk {
+  font-size: 0.85rem;
+  color: var(--yazi2);
+}
+
+.kutu {
+  border: 1px solid var(--cizgi);
+  border-radius: 10px;
+  padding: 4px 14px;
+  margin: 16px 0;
+}
+
+.kod {
+  font-size: 1.3rem;
+  letter-spacing: 0.1em;
+}
+
+.ilerleme {
+  height: 4px;
+  background: var(--cizgi);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ilerleme div {
+  height: 100%;
+  background: var(--vurgu);
+}
+
+.gizli {
+  display: none;
+}
+
+.alt {
+  margin-top: 24px;
+}
+
+.bitir button {
+  background: transparent;
+  color: var(--yazi2);
+  padding: 0;
+  min-height: 32px;
+  text-decoration: underline;
+}

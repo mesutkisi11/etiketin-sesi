@@ -17,3 +17,7 @@ stimuli/**/kor/
 # sahte veri ve raporlar (analysis/fake_data.py ve analysis/report.py ile yeniden üretilir)
 data/sahte/
 reports/
+
+# deney sitesi: hazirla.py ile üretilir (anahtar.csv depoda kalır)
+experiment/site/sesler/
+experiment/site/uyaranlar.json

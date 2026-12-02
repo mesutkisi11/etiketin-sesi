@@ -23,7 +23,7 @@ Tasarım gerekçeleri ve v1 planına yapılan değişiklikler: [docs/tasarim-inc
 stimuli/     prompts.yaml, generate.py (anlamsal morf), mix_normalize.py
 features/    extract.py — MoSQITo + librosa akustik özellikler
 analysis/    hcu.py, power_sim.py, fake_data.py (sahte veri), report.py (tek komutla rapor)
-experiment/  web tabanlı deney uygulaması (Faz 2)
+experiment/  deney uygulaması (site/), hazirla.py, donustur.py
 model/       predict.py — tahmin modelleri A/B/C ve SHAP
 data/        anonim veriler
 paper/       makale taslağı ve figürler
@@ -67,6 +67,13 @@ python -m analysis.report data/sahte reports/sahte      # rapor.md + figurler/
 ```
 
 Deney uygulamasının üreteceği dosya biçimi `analysis/fake_data.py` dosyasının başında tanımlı.
+
+```bash
+# 7. Deney uygulaması (statik site: experiment/site)
+python experiment/hazirla.py stimuli/final            # sesleri opak kodlarla siteye kopyala (--dev: test sesleri)
+python -m http.server 8000 --directory experiment/site  # yerelde dene: /, /?mod=pilot, /?mod=degerlik
+python experiment/donustur.py gonderimler.jsonl data/gercek   # toplanan veriyi analiz biçimine çevir
+```
 
 ## Lisans
 

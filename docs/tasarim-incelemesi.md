@@ -104,6 +104,8 @@ Her denemeden sonra "Bu ses gerçekten söylenen şey miydi?" diye sormak, katı
 ### 13. Ölçek: kaydırıcı ya da ordinal model
 1–7 puan sıralı (ordinal) bir veridir. İki seçenek var: (a) 0–100 kaydırıcı (VAS) kullanmak, ki bu ML modelleri için de daha fazla çözünürlük sağlar; (b) Likert'te kalıp kümülatif bağlantılı karışık model (`ordinal::clmm` ya da `brms`) ile analiz etmek. Ön kayıtta hangisinin seçildiği belirtilmeli.
 
+**Karar (3 Aralık 2026): 1–7.** Ana analiz doğrusal karışık model (`analysis/report.py`). Ses başına Δ analizi ve sıralı bir model, sağlamlık kontrolü olarak ön kayda yazılacak.
+
 ### 14. ML tarafında veri sızıntısı ve küçük örneklem
 - **Gruplama:** Aynı çiftin morfları aynı kaynak sesleri paylaşır. "Ses bazında dışarıda bırak" çapraz doğrulaması sızıntıya açık; doğrusu **çift bazında dışarıda bırak** (`GroupKFold`, grup = çift).
 - **Model C'nin verisi çok küçük:** 40 Δ değeri var. Rastgele orman ve gradyan artırma bu veride ezberler; ridge ile sınırlı kalınmalı. SHAP sonuçları belirsizlik aralıklarıyla verilmeli ve iddialı yorumlardan kaçınılmalı.
@@ -144,6 +146,18 @@ Woods ve ark.'nın (2017) karşı faz testi yaygın, ama Milne ve ark. (2021), d
 
 Hedef: **15 Ocak 2027.** Önceki hesap 4 Nisan 2027'yi gösteriyordu.
 
+**Mesut'un kararları (3 Aralık 2026):**
+- **Senaryo A:** Türkçe etiketler, yalnızca ücretsiz kanallar. Hedef 120, alt sınır 90. Toplama 10 Ocak'ta ya da 120 kişiye ulaşınca durur.
+- **Ara kontrol, 29 Aralık:** 40 kişinin altındaysak seçenekler yeniden değerlendirilir (süreyi uzatmak, ücretli platform, alt sınırı korumak).
+- **Puan ölçeği 1–7** (madde 13).
+- **Çıkarıldı:** kontrol sesleri (ESC-50/FSD50K) ve uyarılma puanı.
+- **Etikete inanç sorusu** yalnızca deney sonunda, etiketli her çift için bir kez sorulur (madde 12).
+- **CLAP kalıyor:** Etiket–ses uyumu Model B'ye eklenecek.
+- **H_cu ana deneyden:** Etiketsiz dinlenen her sesten sonra "Bu ses neydi?" diye sorulur. H_cu buradan hesaplanır (ses başına ~40 yanıt).
+- **Değerlik anketi** ses içermeyen ayrı bir bağlantı.
+- **Pilot sırası:** Önce etiketsiz tanıma, sonra etiketli prova.
+- **Ana oturum 10–12 dakikayı aşmayacak.** Pilot daha uzun olabilir.
+
 ### Paralel çalışma
 Morf kararı çıktığı gece 40 ses üretilir (8 çift × 5 düzey × ~5 tohum ≈ 200 ses, ~2 saat GPU). Ertesi gün tohum seçimi, seviye ve pürüzlülük kontrolü yapılır. Deney uygulaması aynı günlerde kurulur. Uygulamada şu ekranlar olacak:
 - Onam ve "18 yaşından büyüğüm" onayı
@@ -175,12 +189,12 @@ Gerçek veri geldiğinde ilk argüman `data/gercek` olur. Geri çekilen katılı
 
 ### Kapsam
 - **3.4 Ayrımlama ek görevi: isteğe bağlı, bu sürümde yok.**
-- Kesilmesi önerilen ama **karar bekleyen** maddeler:
-  1. **ESC-50/FSD50K kontrol sesleri (8–10 ses):** Morfun α = 0 ve α = 1 uçları zaten "net ses" işlevi görüyor. Bunlar oturumu %20–25 uzatır ve hiçbir hipotez test etmez.
-  2. **Uyarılma puanı:** Hiçbir hipotezde yok, her denemeyi uzatıyor. Kesilirse oturum ~4 dakika kısalır, bu da tamamlama oranını artırır.
-  3. **Her denemede "etikete inanç" sorusu:** Madde 12'deki şüphe birikimi riskine karşı yalnızca deney sonunda, çift başına bir kez sorulsun.
-  4. **CLAP etiket–ses uyumu:** ~600 MB model indirmesi ve İngilizce çeviri gerektiriyor. Model B şimdilik morf düzeyinden hesaplanan uyumu kullanıyor. `clap_*` sütunları eklenirse hat bunları otomatik alır.
-  5. **H_cu kodlaması:** İkinci kodlayıcı olarak açıkça beyan edilmiş bir LLM kullanılabilir. Mesut rastgele 200 yanıtı kodlar ve κ raporlanır.
+- Önerilen kesintiler ve kararlar (3 Aralık):
+  1. ~~**ESC-50/FSD50K kontrol sesleri (8–10 ses):**~~ **Çıkarıldı.** Morfun α = 0 ve α = 1 uçları zaten "net ses" işlevi görüyor. Bunlar oturumu %20–25 uzatır ve hiçbir hipotez test etmez.
+  2. ~~**Uyarılma puanı:**~~ **Çıkarıldı.** Hiçbir hipotezde yok, her denemeyi uzatıyor. Kesilirse oturum ~4 dakika kısalır, bu da tamamlama oranını artırır.
+  3. **Her denemede "etikete inanç" sorusu:** **Karar: yalnızca sonda.** Madde 12'deki şüphe birikimi riskine karşı yalnızca deney sonunda, çift başına bir kez sorulsun.
+  4. **CLAP etiket–ses uyumu:** **Karar: kalıyor.** ~600 MB model indirmesi ve İngilizce çeviri gerektiriyor. Model B şimdilik morf düzeyinden hesaplanan uyumu kullanıyor. `clap_*` sütunları eklenirse hat bunları otomatik alır.
+  5. **H_cu kodlaması (karar bekliyor):** İkinci kodlayıcı olarak açıkça beyan edilmiş bir LLM kullanılabilir. Mesut rastgele 200 yanıtı kodlar ve κ raporlanır.
 - **Paylaşım sızıntısı kuralı:** Katılımcılar büyük olasılıkla LinkedIn çevresinden gelecek. Bu yüzden veri toplama kapanana kadar şunlar paylaşılmaz: "yağmur mu kızartma mı" videosu, morf sesleri, etiket manipülasyonu ve Medium yazı 1. Önceki paylaşımlar yalnızca süreçten genel olarak söz eder. GitHub deposu da kapanışa kadar gizli kalır.
 
 ---
@@ -234,17 +248,37 @@ Teklif hemen istenir (3–10 Ara). Toplama 15 Ara – 8 Oca arasında yapılır;
 - **Kartopu:** Deney sonunda "paylaş" bağlantısı gösterilir.
 - **Kaba hesap (varsayım, doğrulanmadı):** Paylaşım başına 1.500–3.000 gösterim, %2 tıklama ve %60 tamamlama, paylaşım başına ~18–36 kişi eder. Üç paylaşım, birebir mesajlar ve gruplarla birlikte beklenti 80–150 kişi. Belirsizlik büyük, bu yüzden alt sınır 90 tutuldu.
 
-**Duyuru metni (hipotezi ele vermez):**
+**Duyuru metni (3 Aralık'ta sızıntı kuralına göre gözden geçirildi):**
 
-> 🎧 15–20 dakikanızı bir ses deneyine ayırır mısınız?
+> 🎧 10–12 dakikanızı bir dinleme deneyine ayırır mısınız?
 >
-> Yapay zekâ ile kişisel bir algı araştırması yürütüyorum: günlük seslerin nasıl algılandığını ölçüyorum. Kulaklıkla ve sessiz bir ortamda yapılıyor. Ad, e-posta gibi hiçbir kişisel bilgi toplanmıyor. 18 yaş ve üzeri herkes katılabilir; istediğiniz an bırakabilir, rahatsız eden sesi atlayabilirsiniz.
+> Günlük seslerin nasıl algılandığı üzerine kişisel bir araştırma yürütüyorum. Kulaklıkla ve sessiz bir ortamda, telefondan ya da bilgisayardan katılabilirsiniz.
 >
-> Deney bittiğinde sonuçları ve sürecin tamamını burada ve GitHub'da açıkça paylaşacağım.
+> • Ad, e-posta gibi hiçbir kişisel bilgi toplanmıyor.
+> • 18 yaş ve üzeri herkes katılabilir.
+> • İstediğiniz an bırakabilir, rahatsız eden bir sesi atlayabilirsiniz.
+>
+> Deney kapandığında sonuçları burada paylaşacağım.
 >
 > 👉 [bağlantı]
 >
 > Paylaşırsanız çok yardımcı olur: hedef 120 kişi, şu an X kişiyiz.
+>
+> #araştırma #bilim
+
+**Hatırlatma (22 Ara) ve son çağrı (5 Oca):** Aynı metnin ilk satırı değişir ("Tatilden önce 10 dakikanız var mı?" / "Son 5 gün: …"). O ana kadarki sayı yazılır, başka bir şey eklenmez.
+
+**Gözden geçirmede değişenler ve nedenleri:**
+- **"Yapay zekâ ile" çıkarıldı.** Seslerin yapay olduğunu ima ediyor; bunu bilen katılımcı etiketlere şüpheyle bakar ve etiket etkisi zayıflar. Yapay zekâ hikâyesi deney kapandıktan sonra anlatılacak.
+- **"GitHub" ve #yapayzeka gibi etiketler çıkarıldı.** Aynı ipucunu veriyorlar.
+- **Süre 10–12 dakika** olarak güncellendi.
+
+**Kanalların tamamında geçerli kurallar:**
+- **"Etiketin Sesi" adı hiçbir yerde geçmez.** Proje adı hipotezi ele veriyor. Gönderide, görselde, sayfa başlığında ve site adresinde kullanılmaz. Uygulamanın başlığı "Ses Algısı Deneyi".
+- **Görselde ses örneği, dalga biçimi, spektrogram ya da etiket kelimeleri olmaz.** Düz bir kulaklık görseli ya da görselsiz gönderi yeterli.
+- **Yorumlar izlenir.** Deneyi bitirip ayrıntı yazan olursa ("isimler yanlıştı" gibi), yorum gizlenir ve kişiye kibarca neden gizlendiği yazılır. Bilgilendirme ekranı da katılımcılardan ayrıntıları paylaşmamalarını istiyor.
+- **15 Ara – 10 Oca arasında projeyle ilgili başka gönderi olmaz:** yapay zekâ, morf, süreç günlüğü. Genel yapay zekâ gönderileri de bu dönemde ertelenirse daha iyi; profil ziyaretçileri son gönderileri görüyor.
+- **Ağızdan ağıza yayılan metin de aynı:** WhatsApp ve Discord gruplarına yalnızca bu metin ve bağlantı gider.
 
 ### Senaryo B: ücretli platform
 - **Prolific'te Türkiye desteklenmiyor.** Türkçe konuşan katılımcılar yalnızca desteklenen ülkelerde (ör. Almanya, Hollanda, İngiltere) yaşayanlar olabilir. Sayıları kamuya açık değil; ücretsiz araştırmacı hesabındaki filtre gösterir. Ayrıca iki dilli yurt dışı nüfusu, Türkiye'deki dinleyicilerden farklı bir örneklem.
@@ -259,6 +293,72 @@ Teklif hemen istenir (3–10 Ara). Toplama 15 Ara – 8 Oca arasında yapılır;
 - **Hız:** En güçlü hızlandırıcı. Prolific'in ana havuzu (ABD ve İngiltere, 90 günde ~185 bin aktif kişi) 120 kişiyi saatler içinde doldurur; tatil fark etmez.
 - **Katkı:** "Türkçe etiketlerle ilk veri seti" katkısı kaybolur. Çekirdek katkılar dile bağlı değil: morf ile nedensel H2 testi, belirsiz uyaran üretme yöntemi ve etiket duyarlılığı tahmini. İngilizce etiketler literatürle (Heller & Smith, 2022) karşılaştırmayı kolaylaştırır; CLAP için çeviri notu da gerekmez. Bedeli, Türk okuyucuya "Türk dinleyiciler" hikâyesinin zayıflaması.
 - **Dikkat:** Değerlik anketi de İngilizce yapılmalı, çünkü etiketlerin anlamı dile göre değişebilir. Örneğin promptta "bacon" var; "frying bacon" İngilizce konuşan biri için büyük olasılıkla hoş bir ses. İki dili tek çalışmada karıştırmak önerilmez: dil, etiket koşuluyla karışan bir değişken olur.
+
+---
+
+## Deney uygulaması (3 Aralık 2026)
+
+**Konum:** `experiment/`. Statik bir sayfa (HTML/JS, çerçevesiz); sunucu gerektirmez ve her ücretsiz statik barındırmada çalışır.
+
+| Dosya | Görevi |
+|---|---|
+| `site/index.html`, `app.js`, `stil.css` | Akış ve arayüz. Telefon öncelikli: tek sütun, en az 48 piksellik dokunma hedefleri, koyu tema desteği |
+| `site/kulaklik.js` | Huggins kulaklık testi. Sesler tarayıcıda üretilir: 600 Hz çevresinde ±%6'lık bant, tek kulakta faz ters çevrilir |
+| `site/ayarlar.js` | Gönderim adresi, geri çekme iletişimi, mola sırası, kulaklık testi eşiği |
+| `hazirla.py` | 40 sesi opak kodlarla (`s01`–`s40`) siteye kopyalar. Dosya adı çifti ya da morf düzeyini ele vermez. Eşleme `anahtar.csv`'de; `--dev` geliştirme sesleriyle doldurur |
+| `donustur.py` | Gönderimleri (JSON satırları) `analysis/report.py`'nin okuduğu CSV'lere çevirir. Oturum sürelerini ve pilottan kestirilen ana oturum süresini yazdırır |
+| `apps_script.gs` | Önerilen ücretsiz veri toplama ucu: Google Tablolar + Apps Script |
+
+**Modlar:**
+- **Ana deney:** Varsayılan adres.
+- **Pilot:** `?mod=pilot`. Önce 40 sesin etiketsiz tanınması (ne olduğu, tek kaynak mı, rahatsız etti mi), sonra 4 çiftle (20 ses) etiketli prova ve geri bildirim alanı.
+- **Değerlik anketi:** `?mod=degerlik`. 16 etiket, ses yok, yaklaşık 2 dakika.
+
+**Ana akış:**
+1. Giriş
+2. Onam: 18+ onayı ve "daha önce katıldınız mı?" sorusu. Deneye katılmış olan kişi nazikçe çıkarılır.
+3. Ses seviyesi: −33 LUFS pembe gürültü, döngüde çalar
+4. Kulaklık testi: 6 deneme, geçme eşiği 5. Bir kez tekrar hakkı var; ikinci başarısızlıkta deneme sürer ama kayıt `kalite_gecti = 0` olarak işaretlenir.
+5. 40 ses: aynı çiftten iki ses art arda gelmez. 20. sesten sonra mola var. Etiketsiz seslerden sonra "Bu ses neydi?" sorulur. Her ekranda "Atla" ve "Testi bitir" bulunur.
+6. Son sorular: etikete inanç (etiketli her çift için bir kez), dikkat kontrolü, yaş aralığı, dinleme cihazı, katılım cihazı, gürültü hassasiyeti, mizofoni
+7. Bilgilendirme: gerçek amaç, yanlış etiketler ve yapay sesler açıklanır. "Cevaplarım kullanılabilir / gönderilmesin" seçimi yapılır ve katılımcı kodu gösterilir.
+8. Gönderim. "Gönderilmesin" seçilirse hiçbir veri gönderilmez.
+
+**Koşul ataması:** Tarayıcıda rastgele yapılır. Her katılımcıda 3/3/2 (olumlu/olumsuz/etiketsiz) çift. Sunucu olmadığı için katılımcılar arası denge blok düzeyinde değil yaklaşık sağlanır: 120 kişide her çift-koşul için beklenen 40 ± ~5 kişi.
+
+**Test (3 Aralık, yerel sunucu, 375 piksel genişlik):** Ana, pilot ve değerlik modları uçtan uca çalıştırıldı; gönderim POST ile alınıp `donustur.py`'den geçirildi. Testte bulunan ve düzeltilen üç hata:
+1. Son sorulardaki inanç ölçekleri ekrana basılmıyordu (iç içe dizi tek seviye düzleştiriliyordu).
+2. Otomatik ilerleyen ölçeklerde hızlı çift dokunuş iki yanıt kaydedip bir soruyu atlatıyordu; ölçek artık ilk dokunuşta kilitleniyor.
+3. "kuş sesi sesi" gibi dil hataları vardı. Etiket artık sabit bir kalıpta gösteriliyor ("Şimdi dinleyeceğiniz ses: …"). İnanç sorusundaki soru eki ünlü uyumuna göre seçiliyor; 16 etiketin hepsi kontrol edildi.
+
+**Süre bütçesi (tahmin; ölçüm pilotta):**
+
+| Aşama | Tahmini süre |
+|---|---|
+| Giriş + onam | 60–90 sn |
+| Ses seviyesi | 20–40 sn |
+| Kulaklık testi (gerekirse tekrar) | 40–90 sn |
+| Yönerge | 20–30 sn |
+| ~27 etiketli ses × ~8 sn | ~3,6 dk |
+| ~13 etiketsiz ses × ~15 sn (yazma dahil) | ~3,3 dk |
+| Mola | 10–30 sn |
+| Son sorular | 60–80 sn |
+| Bilgilendirme | 45–60 sn |
+| **Toplam** | **~11–13 dk** |
+
+Tahminin üst ucu sınırı aşıyor. Otomatik testte sesler hızlandırıldığı ve tıklamalar anında olduğu için gerçek süre ölçülemedi. Uygulama her aşamanın süresini kaydediyor; `donustur.py` pilottan ana oturum süresini kestiriyor (prova 8 çiftin 4'ünü kapsadığı için deneme süresi ikiyle çarpılıyor).
+
+**Pilot medyanı 12 dakikayı aşarsa sırayla şunlar uygulanır:**
+1. Kulaklık testi 6'dan 4 denemeye iner (~15 sn).
+2. Onam metni kısaltılır (~20 sn).
+3. Katılım cihazı sorusu otomatik algılamayla değiştirilir (~5 sn).
+4. Hâlâ aşıyorsa asıl yük olan "Bu ses neydi?" sorusu yeniden değerlendirilir. Karar Mesut'ta.
+
+**Açık kararlar:**
+1. **Veri toplama ucu:** Öneri Google Apps Script + Tablo. Ücretsiz; tabloya IP ya da hesap bilgisi yazılmaz. Kurulumu Mesut'un Google hesabıyla yapılır.
+2. **Geri çekme iletişimi:** Katılımcının kodunu göndereceği adres (bir e-posta ya da form). `ayarlar.js` içinde boş; doldurulmadan yayınlanmaz.
+3. **Barındırma:** Netlify, Cloudflare Pages ya da Vercel (ücretsiz, statik). Bu servislerin erişim kayıtları IP içerebilir; araştırma verisine IP yazılmaz. Onam metni buna göre düzeltildi: IP "araştırma verisine kaydedilmez" ve barındırmanın geçici sunucu kayıtları ayrıca belirtiliyor. Adres "etiket" kelimesini içermemeli.
+4. **Kulaklık testini geçemeyenler:** Şu an devam ediyorlar ve işaretleniyorlar. Alternatif, nazikçe deneyden çıkarmak: daha temiz veri, ama kayıp katılımcı.
 
 ---
 

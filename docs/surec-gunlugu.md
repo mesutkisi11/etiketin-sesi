@@ -121,10 +121,41 @@ Bu dosya projenin ham hikâyesi: ne yaptık, neden yaptık, ne ters gitti, nası
 **Ne:** Katılımcıların büyük kısmı LinkedIn çevresinden gelecek. "Bu yağmur mu, kızartma mı?" gibi bir paylaşım deneyin sırrını, yani bazı etiketlerin kasıtlı olarak yanlış olduğunu açık eder.
 **Karar:** Veri toplama kapanana kadar ses örnekleri, etiket manipülasyonu ve morf yöntemi paylaşılmayacak. Depo da o zamana kadar gizli kalacak. Şeffaflık, deneyi bozmayacak bir sırayla yapılacak.
 
+### Kararlar: Türkçe, ücretsiz, 1–7
+**Ne:** Mesut katılımcı toplamada Senaryo A'yı seçti: Türkçe etiketler, yalnızca ücretsiz kanallar.
+- Hedef 120, alt sınır 90. Toplama 10 Ocak'ta ya da 120 kişide duruyor.
+- 29 Aralık'ta 40 kişinin altındaysak seçenekler yeniden konuşulacak.
+- Puan ölçeği 1–7.
+- Kontrol sesleri ve uyarılma puanı çıkarıldı. Etikete inanç sorusu yalnızca sonda soruluyor. CLAP kalıyor.
+- Belirsizlik (H_cu) ana deneyin etiketsiz seslerinden toplanacak. Değerlik anketi ayrı bir bağlantı olacak.
+**Neden ilginç:** Hız yerine "Türk dinleyicilerle ilk veri" katkısı seçildi. Bedeli, yılbaşı tatilinin tam ortasına denk gelen bir toplama dönemi.
+
+### ★ Deney uygulaması: üç hatayı katılımcıdan önce yakaladık
+**Ne:** Telefonda çalışan, çerçevesiz bir deney sitesi kuruldu. Ses seviyesi ayarı, tarayıcıda üretilen bir kulaklık testi, 40 ses, mola, son sorular ve bilgilendirme ekranı var. Pilot ve değerlik anketi aynı uygulamanın içinde.
+**Küçük ama önemli tasarım seçimleri:**
+- Ses dosyalarının adları opak kodlardan oluşuyor (`s17.wav`); meraklı bir katılımcı dosya adından sesin "ara ses" olduğunu anlayamaz.
+- Sesler Web Audio ile değil, `<audio>` öğesiyle çalıyor, çünkü iPhone sessiz moddayken Web Audio'yu susturuyor.
+- "Cevaplarım gönderilmesin" diyen katılımcının hiçbir verisi sunucuya gitmiyor.
+**Nasıl test ettik:** Sayfa telefon genişliğinde açıldı ve tarayıcı içinde çalışan bir test sürücüsü bütün akışı baştan sona tıkladı. Test hızlı bitsin diye sesler yalnızca test sekmesinde 16 kat hızlı çalındı. Gönderimler yerel bir test sunucusuna gidip analiz biçimine çevrildi.
+**Bulunan hatalar:**
+1. Son sorulardaki "etikete inanç" ölçekleri ekranda hiç görünmüyordu; veriye boş değer düşüyordu.
+2. Otomatik ilerleyen bir puan ekranına hızlıca iki kez dokunan kişi iki yanıt kaydediyor ve bir soruyu atlıyordu. Bunu test sürücüsünün kendi aceleciliği ortaya çıkardı.
+3. "Şimdi bir **kuş sesi sesi** dinleyeceksiniz." Etiket artık sabit bir kalıpta gösteriliyor. Sondaki sorularda Türkçe soru eki ünlü uyumuna göre seçiliyor (yağmur *muydu*, kızartma *mıydı*, kuş sesi *miydi*).
+**Ölçemediğimiz şey:** Gerçek oturum süresi. Tahmin 11–13 dakika, yani sınırın üst ucunda. Uygulama her aşamanın süresini kaydediyor; pilot gerçek süreyi verecek. Aşarsa neyin kısalacağı önceden sıraya kondu.
+
+### ★ Duyuru metni de deneyin parçası
+**Ne:** LinkedIn metni "deneyin sırrını ele veriyor mu?" diye gözden geçirildi.
+**Değişenler:**
+- "Yapay zekâ ile" ifadesi çıktı. Seslerin yapay olduğunu bilen biri etiketlere daha az inanır.
+- Projenin adı "Etiketin Sesi" hiçbir yerde geçmeyecek, çünkü ad hipotezin kendisi.
+- Deney sürerken yapay zekâ ya da süreç gönderisi yapılmayacak.
+**Neden ilginç:** Şeffaflık iddiasıyla deneyin işleyişi burada çatışıyor. Çözüm sıralamada: önce veri, sonra hikâye.
+
 ---
 
 ## Açık sorular / sıradaki adım
 
-- **Kör dinleme bekleniyor.** Sonuçlar gelince morf yöntemi seçilecek: doğrusal mı, slerp mi, yoksa composable guidance mı denenmeli? Düzeyler eşit aralıklı mı olmalı, yoksa geçiş bölgesinde mi sıklaşmalı?
-- Yöntem onaylanmadan diğer 7 çift üretilmeyecek.
-- Karar bekleyenler: dil ve toplama senaryosu (A: Türkçe/ücretsiz, B1: İngilizce/Prolific, B2: Türkçe/ticari panel), puan ölçeği (1–7 mi 0–100 kaydırıcı mı), önerilen kesintiler (kontrol sesleri, uyarılma puanı, her denemede inanç sorusu, CLAP).
+- **Kör dinleme (Mesut, 4 Aralık).** Sonra morf kararı ve 40 sesin üretimi gelecek.
+- **Uygulama için açık kararlar:** veri toplama ucu (öneri: Google Apps Script), geri çekme iletişim adresi, barındırma servisi, kulaklık testini geçemeyenlere ne olacağı.
+- **29 Aralık ara kontrolü:** 40 kişinin altındaysak seçenekler yeniden değerlendirilecek.
+- **Kodlama:** H_cu serbest yanıtlarının ikinci kodlayıcısı (LLM mi, insan mı) henüz kararlaştırılmadı.
