@@ -1,0 +1,90 @@
+# Süreç Günlüğü — Etiketin Sesi
+
+Bu dosya projenin ham hikâyesi: ne yaptık, neden yaptık, ne ters gitti, nasıl çözdük. LinkedIn ve Medium yazılarının malzemesi burada birikiyor. Her çalışma oturumunun sonunda güncellenir.
+
+- ★ işaretli girdiler, yazılarda öne çıkarılabilecek ilginç anlar.
+- Saatler Türkiye saati. Sayılar depodaki betiklerden ve CSV dosyalarından geliyor.
+- İş bölümü: Kod, analiz ve ölçümleri yapay zekâ (Claude Code) yaptı. Sesleri insan kulağıyla dinleyip değerlendiren ve kararları onaylayan Mesut. Her karar bu ikisinin birlikte çalışmasıyla çıktı.
+
+---
+
+## 2 Aralık 2026
+
+### Başlangıç: bir soru ve bir yol haritası
+**Ne:** "Aynı belirsiz sesi farklı isimlerle dinletince insanların hoşluk puanı ne kadar değişir?" sorusuyla yola çıktık. İlk olarak bir literatür taraması ve yol haritası (v1) hazırlandı. Dört hipotez belirlendi: etiket etkisi var mı (H1), belirsiz seslerde daha mı büyük (H2), çok sert seslerde sınırlı mı (H3), yapay zekâ bu etkiyi tahmin edebilir mi (H4).
+**Neden:** Etiketin koku ve tat algısını değiştirdiği biliniyor; seste bu etkinin hangi seslerde büyüdüğü ve tahmin edilip edilemeyeceği pek çalışılmamış.
+
+### Tasarım incelemesi: plana kendi yapay zekâmızla itiraz ettik
+**Ne:** Claude Code'dan v1 planını eleştirmesini istedik. 18 maddelik bir inceleme çıktı (`docs/tasarim-incelemesi.md`). Hepsi onaylandı ve plan v2'ye güncellendi.
+**Öne çıkan kararlar:**
+- 24 ses yerine 40 ses: 8 ses çifti × 5 "karışım düzeyi".
+- Belirsizlik ölçülmek yerine **üretilecek**. Yapay zekâ ile "yağmur" ile "kızartma" arasında kademeli ara sesler yapılacak (anlamsal morf). Böylece "belirsizlik etiketin etkisini büyütür mü?" sorusu, korelasyondan neden-sonuç testine dönüşüyor.
+- İki sesi üst üste bindirmek (dalga biçimi karıştırma) ana yöntem değil: Kulak bunu çoğu zaman "iki ayrı ses" olarak duyar, "arada bir ses" olarak değil.
+- Bir katılımcı aynı ses çiftini hep aynı etiketle duyacak. Yoksa etiketlerin yanlış olabileceğini fark eder.
+- Etiketlerin olumlu ya da olumsuz olduğu varsayılmayacak. "Kızartma" sesi birçok kişiye iştah açıcı gelir. Bunun için ayrı bir etiket anketi yapılacak.
+
+### ★ Güç analizi: belirleyici olan katılımcı sayısı değil, ses sayısı
+**Ne:** 1000 tekrarlı bir simülasyon yazdık (`analysis/power_sim.py`).
+**Sonuç:** 24 ses ve 120 katılımcıyla ana hipotezin (H2) orta büyüklükteki bir etkiyi yakalama şansı yalnızca %60. Katılımcıyı 240'a çıkarmak bunu %73'e taşıyor. Ses sayısını 40'a çıkarmak ise, 120 katılımcıyla bile %84 veriyor.
+**Neden ilginç:** Sezgi "daha çok katılımcı topla" der. Ama soru ses düzeyinde soruluyorsa, sesler arasındaki açıklanamayan farkı yalnızca daha çok ses azaltır.
+
+### Ölçüm araçlarında iki sürpriz
+**Sorun 1:** Psikoakustik kütüphane (MoSQITo) sesi Pascal biriminde bekliyor. Dijital dosyadaki değerler doğrudan verilirse pürüzlülük ve keskinlik anlamsız çıkıyor.
+**Çözüm:** Sabit bir kalibrasyon ekledik ve bilinen bir test sesiyle doğruladık. %100 genlik modülasyonlu, 70 Hz'de modüle edilmiş 1 kHz ton tanım gereği ~1 asper olmalı; bizim ölçüm 1.14 asper.
+**Sorun 2:** Planda kullanılacağı yazan "dalgalanma gücü" ölçüsü MoSQITo 1.2.1'de yok.
+**Çözüm:** Yerine bir vekil indeks yazdık. 4 Hz'de dalgalanan tonda 4.65, sabit tonda ~0 veriyor. Raporda gerçek ölçü değil "indeks" diye geçecek.
+
+### Model kurulumu: büyük dosya, yavaş internet
+**Ne:** Stable Audio Open modelinin lisansı kabul edildi ve model indirildi.
+**Sorun:** İnternet yavaştı; indirme yaklaşık yarım saat sürdü. Kod da ek bir pakete (`torchsde`) ihtiyaç duydu.
+**Sonuç:** Model, evdeki ekran kartında (RTX 4060, 8 GB) yarım hassasiyette çalıştı: tepe bellek 5.47 GiB, ses başına ~36 saniye. Bulut GPU'ya gerek kalmadı.
+
+### İlk commit
+**Ne:** 19:14'te proje iskeleti GitHub'a gönderildi: uyaran üretimi, akustik özellikler, belirsizlik hesabı ve güç analizi.
+
+### Sesleri dinlemek bile bir sorundu
+**Sorun:** Windows'un varsayılan medya oynatıcısı çalma listesindeki dosyalara "erişim izni yok" dedi.
+**Çözüm:** Sesleri sırayla çalan küçük bir tarayıcı sayfası yazdık (`stimuli/test_morf/dinle.html`). Sonraki tüm dinlemeler bu yolla yapıldı.
+
+### ★ İlk morf testi: doğrusal karışım "üçüncü bir ses" üretti
+**Ne:** İlk çift: "çatıya yağan yağmur" ↔ "tavada cızırdayan pastırma". Aynı başlangıç gürültüsüyle, iki metin tarifinin arasında 9 düzey ürettik.
+**Dinleyicinin izlenimi:** Uçlardaki sesler beklendiği gibiydi. 0.55–0.65 arasındaki sesler için Mesut "İkisine de benzemiyor, hele 4–6 bunlar bambaşka seslere benziyor" dedi. Vızıldayan, tuhaf seslerdi ve dinlerken **başı ağrıdı**.
+**Ölçüm ne dedi:** Bu üç sesin pürüzlülüğü 3.5–4.1 asper çıktı; diğer seslerde 0.05–0.3. Spektrum olarak iki uca da ~25 dB uzaktılar. İki uç birbirine ise 18.8 dB uzaktı. Yani ara ses, iki ucun arasında değil, bambaşka bir yerdeydi.
+**Neden oldu:** İki tarifin sayısal temsilini düz bir çizgiyle karıştırınca ortadaki temsilin "büyüklüğü" uçlardakinin %78'ine düşüyor. Model alıştığı bölgenin dışına çıkıyor.
+**Çözüm:** Küresel ara değer (slerp) ile yeniden ürettik. Bu yöntem büyüklüğü sabit tutuyor. Sonuçlar daha düzgün çıktı: ortalama yol sapması 1.19 (doğrusalda 1.87), en yüksek pürüzlülük 0.29 asper. Parlaklık (spektral merkez) yağmurdan kızartmaya tamamen tek yönde değişti.
+**Neden ilginç:** Ölçüm tablosu tek başına "tuhaf" demiyordu; bunu ilk fark eden insan kulağı oldu. Ölçüm, kulağın neyi duyduğunu sonradan açıkladı.
+
+### ★ Kök neden adayı: model kelimeleri sıra sıra karıştırıyor
+**Ne:** İki tarifte aynı sıradaki kelime parçalarının benzerliğine baktık. Ortalama kosinüs benzerliği yalnızca 0.16.
+**Anlamı:** Hem doğrusal yöntem hem slerp, "heavy" ile "bacon" gibi alakasız kelimeleri sırasına göre harmanlıyor. Slerp bunu yumuşatıyor ama çözmüyor.
+**Alternatif:** Metin temsillerini değil, modelin iki tarif için ayrı ayrı yaptığı tahminleri karıştırmak (composable guidance). Bu yaklaşım sorunu yapısal olarak ortadan kaldırıyor ama henüz denenmedi.
+
+### ★ Baş ağrısından çıkan güvenlik kuralları
+**Ne:** Baş ağrısı, deney tasarımına yeni bir madde ekletti (inceleme madde 18):
+- Pürüzlülük için bir üst sınır olacak (önerilen 1 asper). Bu sınırı aşan ses deneye girmeyecek.
+- Ön eleme ve pilotta her ses için "Bu ses sizi rahatsız etti mi?" diye sorulacak ve bir eşik belirlenecek.
+- Katılımcı her sesi atlayabilecek, testi istediği an bırakabilecek, yarıda mola verecek. Deney kısık sesle başlama uyarısıyla açılacak.
+
+### ★ Yağmur sesleri tavanı deldi: ses seviyesi kararı
+**Sorun:** Tüm sesleri yayın standardı olan -23 LUFS'a getirince yağmur sesleri +4.2 dBFS'ye çıktı, yani kırpıldı (bozuldu). -30 LUFS'ta bile bir ara ses sınırı aştı (+1.0 dBTP). Darbeli seslerde tepe ile ortalama seviye arasındaki fark 19–32 dB.
+**Seçenekler:** Tepeleri bir sınırlayıcıyla (limiter) ezmek ya da tüm sesleri biraz daha kısık yapmak.
+**Karar:** Sınırlayıcı yok, çünkü sesin karakterini, yani tam da ölçtüğümüz şeyi değiştirir. Tüm sesler -33 LUFS ve tepe ≤ -1 dBTP. Sınırı aşan dosyayı betik hiç yazmıyor.
+
+### Kör dinleme testi hazırlandı
+**Ne:** Doğrusal ve slerp yöntemiyle üretilmiş 16 ses rastgele kodlarla yeniden adlandırıldı (`k14`, `k93` vb.). Mesut hangi sesin hangi yöntem ve düzeyden geldiğini bilmeden dinleyecek. Her ses için "yağmur ↔ kızartma" kaydırıcısı, bir doğallık puanı ve bir "atla" düğmesi var. Anahtar dosyası depoya girmiyor.
+**Neden:** Kendi ürettiğimiz sesleri, hangisinin hangisi olduğunu bilerek değerlendirirsek beklentimiz kulağımızı yönlendirir. Projenin konusu da tam olarak bu.
+
+### ★ Kapsam değişikliği: tez değil, açık bir araştırma
+**Ne:** Proje başta bir bitirme projesi adayıydı. Artık kişisel bir araştırma projesi. Sonuçlar GitHub (açık kaynak), Medium ve LinkedIn'de paylaşılacak. Amaç, yapay zekâyla gerçek bir araştırma yapıp süreci şeffafça göstermek.
+**Sonuçları:**
+- Kurumsal etik kurul onayı alınmıyor ve hakemli dergi yayını hedeflenmiyor. Bu kararı her paylaşımda açıkça yazacağız.
+- Katılımcı korumalarının hiçbiri gevşemedi; hepsi deney uygulamasına gömülü: bilgilendirilmiş onam, deney sonunda gerçek amacın açıklanması ve veriyi geri çekme hakkı, kişisel veri toplamama (KVKK), 18 yaş sınırı, ses seviyesi ve pürüzlülük üst sınırı, "atla / bitir" seçeneği.
+- Takvimdeki en belirsiz adım (kurul onayını beklemek) ortadan kalktı. Gerçekçi bitiş tarihi 4 Nisan 2027, tamponla en geç 18 Nisan 2027.
+**Neden ilginç:** Kurul olmadan da kuralları kendimize koymak, "şeffaf araştırma" iddiasının bir parçası.
+
+---
+
+## Açık sorular / sıradaki adım
+
+- **Kör dinleme bekleniyor.** Sonuçlar gelince morf yöntemi seçilecek: doğrusal mı, slerp mi, yoksa composable guidance mı denenmeli? Düzeyler eşit aralıklı mı olmalı, yoksa geçiş bölgesinde mi sıklaşmalı?
+- Yöntem onaylanmadan diğer 7 çift üretilmeyecek.

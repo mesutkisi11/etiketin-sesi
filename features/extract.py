@@ -7,7 +7,7 @@ It is not calibrated in vacil; use it for relative comparisons only.
 
 MoSQITo expects pressure in Pa. Digital samples are scaled with one fixed calibration:
 a clip at `--ref-lufs` (the target used by mix_normalize.py) is assumed to play at
-`--ref-db-spl`. Defaults: -30 LUFS -> 65 dB SPL, a comfortable headphone level.
+`--ref-db-spl`. Defaults: -33 LUFS -> 65 dB SPL, a comfortable headphone level.
 Keep both constant across a study; the values are indices, not measured exposure.
 
 Example:
@@ -89,7 +89,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("src", type=Path)
     ap.add_argument("out", type=Path)
-    ap.add_argument("--ref-lufs", type=float, default=-30.0)
+    ap.add_argument("--ref-lufs", type=float, default=-33.0)
     ap.add_argument("--ref-db-spl", type=float, default=65.0)
     args = ap.parse_args()
 

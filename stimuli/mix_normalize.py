@@ -1,5 +1,8 @@
 """Prepare experiment-ready clips: trim, fade, convert to mono, loudness-normalize.
 
+All clips share one target (-33 LUFS by default). A clip whose true peak (4x oversampled)
+exceeds the limit is not written: lower the target for every clip instead of limiting one.
+
 Two subcommands:
     prepare  - process every wav in a folder
     mix      - waveform mix of two sources at given ratios (each source loudness-matched first)
@@ -16,6 +19,7 @@ import librosa
 import numpy as np
 import pyloudnorm as pyln
 import soundfile as sf
+from scipy.signal import resample_poly
 
 SR = 44100
 
@@ -47,21 +51,21 @@ def normalize(y, sr, target_lufs):
     return pyln.normalize.loudness(y, meter.integrated_loudness(y), target_lufs)
 
 
-def peak_dbfs(y):
-    return 20 * np.log10(np.max(np.abs(y)) + 1e-12)
+def true_peak_dbtp(y):
+    return 20 * np.log10(np.max(np.abs(resample_poly(y, 4, 1))) + 1e-12)
 
 
 def finalize(y, sr, start_s, dur_s, fade_s, target_lufs):
     return normalize(fade(trim(y, sr, start_s, dur_s), sr, fade_s), sr, target_lufs)
 
 
-def write(path, y, sr, max_peak_db):
-    pk = peak_dbfs(y)
-    if pk > max_peak_db:
-        print(f"{path.name}: NOT WRITTEN, peak {pk:+.1f} dBFS > {max_peak_db} dBFS (lower --lufs for all clips)")
+def write(path, y, sr, max_true_peak):
+    tp = true_peak_dbtp(y)
+    if tp > max_true_peak:
+        print(f"{path.name}: NOT WRITTEN, true peak {tp:+.1f} dBTP > {max_true_peak} (lower --lufs for all clips)")
         return False
     sf.write(path, y.astype(np.float32), sr, subtype="PCM_24")
-    print(f"{path.name}: peak {pk:+.1f} dBFS OK")
+    print(f"{path.name}: true peak {tp:+.1f} dBTP OK")
     return True
 
 
@@ -74,10 +78,15 @@ def mix(ya, yb, sr, ratio, target_lufs):
 def cmd_prepare(args):
     args.dst.mkdir(parents=True, exist_ok=True)
     ok = [
-        write(args.dst / f.name, finalize(load(f), SR, args.start, args.dur, args.fade, args.lufs), SR, args.max_peak)
+        write(
+            args.dst / f.name,
+            finalize(load(f), SR, args.start, args.dur, args.fade, args.lufs),
+            SR,
+            args.max_true_peak,
+        )
         for f in sorted(args.src.glob("*.wav"))
     ]
-    print(f"{sum(ok)}/{len(ok)} clips within peak limit")
+    print(f"{sum(ok)}/{len(ok)} clips within true-peak limit")
 
 
 def cmd_mix(args):
@@ -85,7 +94,7 @@ def cmd_mix(args):
     ya, yb = load(args.a), load(args.b)
     for r in args.ratios:
         y = finalize(mix(ya, yb, SR, r, args.lufs), SR, args.start, args.dur, args.fade, args.lufs)
-        write(args.dst / f"{args.a.stem}__{args.b.stem}__r{round(r * 100):03d}.wav", y, SR, args.max_peak)
+        write(args.dst / f"{args.a.stem}__{args.b.stem}__r{round(r * 100):03d}.wav", y, SR, args.max_true_peak)
 
 
 def main():
@@ -96,10 +105,10 @@ def main():
     ap.add_argument(
         "--lufs",
         type=float,
-        default=-30.0,
-        help="common target loudness; -30 leaves headroom for impulsive sounds (rain, crackle)",
+        default=-33.0,
+        help="common target loudness; -33 leaves true-peak headroom for impulsive sounds (rain, crackle)",
     )
-    ap.add_argument("--max-peak", type=float, default=-1.0)
+    ap.add_argument("--max-true-peak", type=float, default=-1.0, help="dBTP, 4x oversampled (ITU-R BS.1770)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("prepare")

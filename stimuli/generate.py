@@ -1,14 +1,17 @@
 """Generate stimuli with Stable Audio Open, including semantic morphs between pair endpoints.
 
-For each pair and each alpha, the T5 text embeddings of the two prompts are linearly
-interpolated: alpha=0 is pure prompt a, alpha=1 is pure prompt b. The same seed is used
-across alphas, so the initial noise is identical and only the semantic conditioning moves.
+For each pair and each alpha, the T5 text embeddings of the two prompts are interpolated:
+alpha=0 is pure prompt a, alpha=1 is pure prompt b. `--interp lin` blends linearly (the norm
+shrinks mid-way); `--interp slerp` blends each token spherically and keeps its norm.
+The same seed is used across alphas, so the initial noise is identical and only the
+semantic conditioning moves. File names carry pair, method, alpha and seed.
 
 Requires a Hugging Face token with access to stabilityai/stable-audio-open-1.0
 (accept the license on the model page, then `hf auth login`).
 
-Example:
+Examples:
     python stimuli/generate.py --alphas 0 0.25 0.5 0.75 1 --seeds 10 --out stimuli/raw
+    python stimuli/generate.py --interp slerp --pairs crackle --alphas 0.25 0.5 0.75 --seeds 1
 """
 
 import argparse
@@ -57,8 +60,25 @@ def encode_text(pipe, texts, device):
     return emb * mask.unsqueeze(-1).to(emb.dtype), mask
 
 
-def morph_embedding(emb_a, mask_a, emb_b, mask_b, alpha):
-    return (1 - alpha) * emb_a + alpha * emb_b, torch.maximum(mask_a, mask_b)
+def slerp_tokens(a, b, alpha, eps=1e-6):
+    a32, b32 = a.float(), b.float()
+    na, nb = a32.norm(dim=-1, keepdim=True), b32.norm(dim=-1, keepdim=True)
+    ua, ub = a32 / na.clamp_min(eps), b32 / nb.clamp_min(eps)
+    omega = torch.acos((ua * ub).sum(-1, keepdim=True).clamp(-1, 1))
+    sin_omega = torch.sin(omega)
+    direction = (torch.sin((1 - alpha) * omega) * ua + torch.sin(alpha * omega) * ub) / sin_omega.clamp_min(eps)
+    direction = torch.where(sin_omega < eps, (1 - alpha) * ua + alpha * ub, direction)
+    out = ((1 - alpha) * na + alpha * nb) * direction
+    lerp = (1 - alpha) * a32 + alpha * b32
+    return torch.where((na > eps) & (nb > eps), out, lerp).to(a.dtype)
+
+
+def morph_embedding(emb_a, mask_a, emb_b, mask_b, alpha, method="lin"):
+    if method == "slerp":
+        emb = slerp_tokens(emb_a, emb_b, alpha)
+    else:
+        emb = (1 - alpha) * emb_a + alpha * emb_b
+    return emb, torch.maximum(mask_a, mask_b)
 
 
 def main():
@@ -71,6 +91,12 @@ def main():
     ap.add_argument("--seed-offset", type=int, default=0)
     ap.add_argument("--steps", type=int)
     ap.add_argument("--cpu-offload", action="store_true", help="lower VRAM use, slower")
+    ap.add_argument(
+        "--interp",
+        choices=["lin", "slerp"],
+        default="lin",
+        help="lin: linear blend; slerp: per-token spherical blend that keeps embedding norms",
+    )
     args = ap.parse_args()
 
     cfg = yaml.safe_load(args.config.read_text(encoding="utf-8"))
@@ -91,14 +117,16 @@ def main():
     with meta_path.open("a", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh)
         if write_header:
-            writer.writerow(["file", "pair", "alpha", "seed", "prompt_a", "prompt_b", "steps", "guidance", "model"])
+            writer.writerow(
+                ["file", "pair", "method", "alpha", "seed", "prompt_a", "prompt_b", "steps", "guidance", "model"]
+            )
         for pair in pairs:
             emb_a, mask_a = encode_text(pipe, [pair["a"]["prompt"]], device)
             emb_b, mask_b = encode_text(pipe, [pair["b"]["prompt"]], device)
             for alpha in args.alphas:
-                emb, mask = morph_embedding(emb_a, mask_a, emb_b, mask_b, alpha)
+                emb, mask = morph_embedding(emb_a, mask_a, emb_b, mask_b, alpha, args.interp)
                 for seed in range(args.seed_offset, args.seed_offset + args.seeds):
-                    name = f"{pair['id']}_a{round(alpha * 100):03d}_s{seed:03d}.wav"
+                    name = f"{pair['id']}_{args.interp}_a{round(alpha * 100):03d}_s{seed:03d}.wav"
                     if (args.out / name).exists():
                         continue
                     audio = pipe(
@@ -116,6 +144,7 @@ def main():
                         [
                             name,
                             pair["id"],
+                            args.interp,
                             alpha,
                             seed,
                             pair["a"]["prompt"],

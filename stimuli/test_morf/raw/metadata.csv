@@ -1,6 +1,17 @@
-file,pair,alpha,seed,prompt_a,prompt_b,steps,guidance,model
-crackle_a000_s000.wav,crackle,0.0,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
-crackle_a025_s000.wav,crackle,0.25,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
-crackle_a050_s000.wav,crackle,0.5,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
-crackle_a075_s000.wav,crackle,0.75,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
-crackle_a100_s000.wav,crackle,1.0,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+file,pair,method,alpha,seed,prompt_a,prompt_b,steps,guidance,model
+crackle_lin_a000_s000.wav,crackle,lin,0.0,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_lin_a025_s000.wav,crackle,lin,0.25,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_lin_a050_s000.wav,crackle,lin,0.5,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_lin_a075_s000.wav,crackle,lin,0.75,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_lin_a100_s000.wav,crackle,lin,1.0,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_lin_a055_s000.wav,crackle,lin,0.55,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_lin_a060_s000.wav,crackle,lin,0.6,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_lin_a065_s000.wav,crackle,lin,0.65,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_lin_a070_s000.wav,crackle,lin,0.7,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_slerp_a025_s000.wav,crackle,slerp,0.25,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_slerp_a050_s000.wav,crackle,slerp,0.5,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_slerp_a055_s000.wav,crackle,slerp,0.55,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_slerp_a060_s000.wav,crackle,slerp,0.6,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_slerp_a065_s000.wav,crackle,slerp,0.65,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_slerp_a070_s000.wav,crackle,slerp,0.7,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0
+crackle_slerp_a075_s000.wav,crackle,slerp,0.75,0,"heavy rain falling on a roof, steady downpour, close field recording","bacon sizzling and frying in a hot pan, close up recording",100,7.0,stabilityai/stable-audio-open-1.0

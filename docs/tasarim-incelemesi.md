@@ -2,6 +2,8 @@
 
 *2 Aralık 2026 · "Etiketin Sesi — Literatür Taraması ve Yol Haritası" v1 üzerine*
 
+> **Kapsam (2 Aralık 2026 güncellemesi):** Bu, kişisel ve açık kaynak bir araştırma projesidir. Amaç, yapay zekâyla gerçek bir araştırma yapıp süreci şeffafça göstermektir. Sonuçlar GitHub, Medium ve LinkedIn'de paylaşılacak. Kurumsal etik kurul onayı alınmıyor ve hakemli dergi yayını hedeflenmiyor. Katılımcı korumaları ise zorunludur ve deney tasarımının parçasıdır (bkz. madde 5).
+
 v1 belgesi sağlam: soru net, literatür doğru yere oturtulmuş, "dürüst not" tam olması gereken tonda. Aşağıdakiler, **veri toplanmadan önce** düzeltilmezse sonradan düzeltilemeyecek noktalar. Önem sırasına göre dizildi. Sayısal iddialar `analysis/power_sim.py` ile üretildi; varsayımlar değiştirilerek yeniden çalıştırılabilir.
 
 ---
@@ -32,7 +34,7 @@ v1'de H_cu yalnızca ölçülüyor, yani H2 korelasyonel. Belirsiz sesler başka
 Stable Audio Open'ın metin kodlayıcısı (T5) üzerinden iki promptun gömmesi arasında ara değer alınabilir: α = 0 saf "yağmur", α = 1 saf "kızartma", α = 0.5 ise model için anlamsal olarak tam ortada bir ses. Aynı tohum (seed) kullanıldığı için başlangıç gürültüsü sabit kalır; değişen yalnızca anlamsal koşullama olur. `stimuli/generate.py` bunu uyguluyor.
 
 Kazanç:
-- Belirsizlik **deneysel bir değişken** olur. H2 korelasyondan nedensel teste dönüşür ve bu, tezin en güçlü cümlesi olur.
+- Belirsizlik **deneysel bir değişken** olur. H2 korelasyondan nedensel teste dönüşür ve bu, çalışmanın en güçlü cümlesi olur.
 - Çift içi karşılaştırmada ses kaynağı sabit tutulur (çift sabit etkisi), karıştırıcılar azalır.
 - v1'deki "kontrollü belirsiz uyaran üretme yöntemi" katkısı, somut ve yeni bir yönteme dönüşür.
 
@@ -50,11 +52,20 @@ v1'deki (b) yöntemi, iki sesi %25/%50/%75 oranında toplamak. İşitsel sahne a
 
 **Öneri:** Etiket koşulu **çift düzeyinde** atansın. Her katılımcı, bir çiftin tüm morflarını aynı koşulda duyar (o çift için hep "yağmur", hep "kızartma" ya da hep etiketsiz). Çift–koşul eşleşmesi katılımcılar arasında Latin karesiyle dengelenir, çiftler araya karıştırılarak sunulur. Etiket etkisi yine her ses için katılımcılar arası karşılaştırmayla kestirilir.
 
-### 5. Etik kurul onayı kritik yolda
+### 5. Katılımcı korumaları deney tasarımına gömülü
 
-v1, etik kurulu yalnızca "hakemli dergi için" anıyor. Ama bu bir **bitirme projesi** ve insan katılımcıdan veri toplanıyor; üstelik bir **aldatma** unsuru var (bazı etiketler kasıtlı olarak yanlış). Çoğu üniversitede danışmanın onayı ve etik kurul izni **ön eleme anketi ve pilot dahil** her veri toplamadan önce gerekir. Kurul toplantıları aylık ya da daha seyrek olabilir.
+**Karar (2 Aralık 2026):** Kurumsal etik kurul onayı yok, hakemli dergi yayını hedeflenmiyor. Proje kişisel bir araştırma; sonuçlar açık kaynak olarak paylaşılıyor.
 
-**Öneri:** Danışmanla görüşme ve kurul başvurusu **Faz 0'a** taşınsın. Kurulun takvimini bölüm sekreterliğinden öğrenmek, tüm zaman çizelgesini belirleyecek ilk adım.
+Kurul olmaması korumaları gevşetmez. İnsan katılımcıdan veri toplanıyor ve deneyde bir **aldatma** unsuru var (bazı etiketler kasıtlı olarak yanlış). Aşağıdaki kurallar **ön eleme anketi, etiket değerlik anketi, pilot ve ana deney dahil** her veri toplamada geçerli. Deney uygulaması bunları uygulamadan yayınlanmaz:
+
+1. **Bilgilendirilmiş onam:** Başlamadan önce amaç (aldatmayı bozmayacak düzeyde), süre, ses içeriği, hakları ve anonim verinin açık lisansla paylaşılacağı söylenir. Onay kutusu işaretlenmeden deney başlamaz.
+2. **18 yaş sınırı:** Onam ekranında "18 yaşından büyüğüm" onayı zorunlu. Doğum tarihi sorulmaz; onaylamayan katılımcı deneye alınmaz.
+3. **Bilgilendirme (debriefing) ve veriyi geri çekme hakkı:** Deney sonunda gerçek amaç ve bazı etiketlerin kasıtlı olarak yanlış olduğu açıklanır. Katılımcı o ekranda "verimi kullanmayın" seçeneğini işaretleyebilir. Ayrıca rastgele bir **katılımcı kodu** gösterilir; daha sonra yapılacak geri çekme talepleri bu kodla karşılanır. Yarıda bırakan katılımcı da bilgilendirme ekranını görür.
+4. **Kişisel tanımlayıcı veri yok (KVKK):** Ad, e-posta, IP adresi, konum ve cihaz parmak izi tutulmaz. Barındırma servisi IP kaydetmeyecek biçimde ayarlanır. Paylaşılan veri yalnızca rastgele kodları içerir.
+5. **Ses seviyesi ve pürüzlülük üst sınırı:** Tüm sesler -33 LUFS, true peak ≤ -1 dBTP (madde 7). Deney kısık sesle başlama uyarısı ve kalibrasyon sesiyle açılır. Pürüzlülük için önerilen üst sınır 1 asper; kesin değer ön kayıtta yazılır ve sınırı aşan ses ana uyaranlara alınmaz (madde 18).
+6. **"Atla / bitir" seçeneği:** Her seste "Atla" düğmesi, her an "Testi bitir" seçeneği ve yarıda bir mola var. Rahatsızlık gerekçesi sorulmaz.
+
+**Sonuçları:** Bu veri sonradan hakemli bir dergiye gönderilemez. Bu yol istenirse etik onaylı yeni bir veri toplaması gerekir. Paylaşımlarda çalışmanın "kurumsal etik onayı olmayan kişisel araştırma" olduğu açıkça yazılır. Preprint sunucuları etik beyanı isteyebilir; preprint isteğe bağlıdır.
 
 ### 6. Etiketlerin olumlu/olumsuz olduğu varsayılmamalı
 
@@ -69,7 +80,7 @@ v1, etik kurulu yalnızca "hakemli dergi için" anıyor. Ama bu bir **bitirme pr
 ### 7. Psikoakustik ölçümler kalibrasyon ister
 MoSQITo sinyali **Pascal** cinsinden bekler; dijital ±1 değerleri doğrudan verilirse sone, acum ve asper değerleri anlamsız olur. Pürüzlülük ve keskinlik seviyeye doğrusal olmayan biçimde bağlıdır. `features/extract.py` tek bir sabit kalibrasyon kullanıyor: hedef seviyedeki bir klip 65 dB SPL'de çalıyor kabul ediliyor. Bu kabul raporda belirtilmeli. Doğrulama: %100 AM'li, 70 Hz modülasyonlu 1 kHz ton bu kalibrasyonla **1.14 asper** verdi. Tanım gereği 60 dB'de 1 asper olduğundan değer tutarlı.
 
-**Hedef seviye -23'ten -30 LUFS'a indirildi (2 Aralık 2026).** İlk morf testinde yağmur sesleri -23 LUFS'ta +4.2 dBFS'ye kadar tepe yaptı, yani kırpıldı. Bunun nedeni, darbeli seslerde tepe ile ortalama seviye arasındaki farkın (crest faktörü) 19–28 dB olması. Seviyeyi indirmek sesin biçimini değiştirmez; sınırlayıcı (limiter) kullanılmadı. Hazırlık betiği artık kırpılacak bir dosyayı yazmıyor.
+**Karar (2 Aralık 2026): 40 sesin tamamı için ortak hedef -33 LUFS, true peak ≤ -1 dBTP (4× aşırı örnekleme, ITU-R BS.1770); sınırlayıcı (limiter) kullanılmaz.** Darbeli seslerde tepe ile ortalama seviye arasındaki fark (crest faktörü) 19–32 dB. -23 LUFS'ta yağmur sesleri +4.2 dBFS'ye kadar çıkıp kırpıldı; -30 LUFS'ta bile slerp 0.25 sesi +1.0 dBTP verdi. Sınırı aşan bir ses, tek başına kısılmak yerine tüm seslerin hedefi düşürülerek çözülür; `mix_normalize.py` sınırı aşan dosyayı yazmaz. Kalibrasyon hedefe bağlı olduğundan (-33 LUFS ≈ 65 dB SPL) özellik değerleri değişmez.
 
 ### 8. MoSQITo'da dalgalanma gücü yok
 v1 bu metriğin MoSQITo ile ölçüleceğini varsayıyor, ama MoSQITo 1.2.1'de bu metrik bulunmuyor (doğrulandı). `features/extract.py`, zamana bağlı loudness'ın modülasyon spektrumunu Zwicker'in 4 Hz'de tepe yapan ağırlığıyla birleştiren bir **vekil** (`fluct_index`) hesaplıyor. 4 Hz AM tonda 4.65, sabit tonda ~0 çıkıyor. Raporda "vacil" değil, **indeks** olarak geçmeli.
@@ -104,25 +115,47 @@ Her denemeden sonra "Bu ses gerçekten söylenen şey miydi?" diye sormak, katı
 ### 16. Kulaklık testi: Huggins perdesi
 Woods ve ark.'nın (2017) karşı faz testi yaygın, ama Milne ve ark. (2021), dikotik perdeye (Huggins) dayalı testin hoparlörle geçilmesinin çok daha zor olduğunu gösterdi. İkisinin birlikte kullanılması en sağlam seçenek.
 
+### 17. Morf yöntemi: ilk test bulguları (yağmur ↔ kızartma, tek tohum)
+- **Doğrusal ara değer gömme büyüklüğünü küçültür:** Ortada gömme büyüklüğü uçlardakinin %78'ine iniyor; slerp büyüklüğü %100'de tutuyor.
+- **Doğrusal ara değer 0.55–0.65'te "üçüncü bir ses" üretti:** Bu sesler iki uca da ~25 dB uzaktı (uçlar arası uzaklık 18.8 dB) ve pürüzlülükleri 3.5–4.1 asper çıktı (diğer seslerde 0.05–0.3). Dinleyici bunları "ikisine de benzemeyen, bambaşka sesler" olarak tanımladı.
+- **Slerp daha düzgün:** Ara düzeylerde ortalama "yol sapması" 1.19 (doğrusalda 1.87), en yüksek pürüzlülük 0.29 asper, spektral merkez tamamen tek yönlü (ρ = +1.00).
+- **Kalan sorun, token hizalaması:** İki promptta aynı konumdaki tokenların ortalama kosinüs benzerliği 0.16. Her iki yöntem de alakasız kelimeleri konum konum harmanlıyor. Alternatif olarak gürültü tahminlerini birleştirmek (composable guidance) bu sorunu yapısal olarak ortadan kaldırır.
+- "Yol sapması" = (yağmura uzaklık + kızartmaya uzaklık) / uçlar arası uzaklık. Değer, ortalama log-mel spektrumu üzerinden hesaplanıyor; 1.0, iki ucu birleştiren düz çizgi üzerinde olmak demek.
+
+### 18. Ses güvenliği: uyaranlar baş ağrısı yapabilir
+İlk testte dinleyici, doğrusal morfun pürüzlü ara sesleri (3.5–4.1 asper) sırasında **baş ağrısı** bildirdi. Yüksek pürüzlülük, rahatsızlığın bilinen en güçlü belirleyicilerinden biri (bkz. 1.1). Bu yüzden:
+- Ön eleme ve pilotta her ses için **rahatsızlık / "bu ses sizi rahatsız etti mi?"** sorusu sorulmalı ve bir eşik belirlenmeli.
+- **Pürüzlülük üst sınırı** ön kayıtta belirtilmeli (ör. 1 asper). Bu sınırı aşan üretim artefaktları ana uyaranlara alınmamalı.
+- Deneyde katılımcıya **atlama ve bırakma** hakkı, yarıda bir mola ve kısık sesle başlama uyarısı verilmeli. `kor_dinle.html` bunları uyguluyor.
+- Bu önlemler madde 5'teki zorunlu katılımcı korumaları listesinde (5 ve 6. kurallar) yer alıyor.
+
 ---
 
 ## C. Pratik notlar
 
-- **Yerel GPU yeterli olabilir:** Makinede RTX 4060 (8 GB) var. Stable Audio Open fp16'da muhtemelen bu belleğe sığar; Colab yalnızca yedek seçenek. Faz 0'da test edilecek.
+- **Yerel GPU yeterli:** RTX 4060 (8 GB) üzerinde Stable Audio Open fp16 ile tepe bellek 5.47 GiB, ses başına ~36 sn (100 adım). Colab yalnızca yedek seçenek.
 - **Model erişimi:** `stabilityai/stable-audio-open-1.0` Hugging Face'te erişimi kısıtlı (gated) bir model. Model sayfasında lisansı kabul etmek ve `hf auth login` ile giriş yapmak gerekiyor. Lisans: Stability AI Community License. Hangi seslerin yapay zekayla üretildiği raporda açıkça belirtilmeli.
 - **Ön kayıt:** `power_sim.py` çıktıları ve seçilen parametreler OSF ön kaydına eklenmeli.
 - **Kaynakça:** Cox (2008) ve Edelstein (2020) künyeleri v1'de işaretli; orijinallerinden doğrulanacak.
 
 ---
 
-## Güncellenmiş Faz 0 (25 Ocak'a kadar)
+## Takvim (2 Aralık 2026'da yeniden hesaplandı)
 
-1. **Danışman görüşmesi + etik kurul takvimini öğrenme** *(yeni, kritik yol)*
-2. Bu incelemedeki kritik maddeler (1–6) üzerine karar
-3. Hugging Face lisans onayı + yerel GPU'da ilk üretim denemesi (1 çift × 5 α × 2 tohum)
-4. Üretilen morfları dinleme: α = 0.5 gerçekten "arada" mı duyuluyor?
-5. Heller & Smith (2022) makalesini okuma
-6. GitHub deposunu açma
+Etik kurul adımı çıktığı için uyaran üretimini bekletecek bir şey kalmadı; Faz 1, 25 Ocak'tan önceye çekildi. Faz 0'ın çoğu bitti: tasarım kararları, Hugging Face erişimi, yerel GPU'da üretim, ilk morf testi ve GitHub deposu.
+
+| Aşama | Tarih | Çıktı | Paylaşım |
+|---|---|---|---|
+| 1a. Morf yöntemi | 3–20 Ara | Kör dinleme, yöntem kararı (gerekirse composable guidance denemesi) | LinkedIn duyurusu |
+| 1b. 40 ses | 21 Ara – 10 Oca | 8 çiftin üretimi, tohum seçimi, pürüzlülük ve seviye kontrolü | Medium yazı 1 + kısa video |
+| 1c. Anketler ve deney uygulaması | 11–24 Oca | Ön eleme, etiket değerlik anketi; onam, debriefing ve atla/bitir ekranları | — |
+| 2. Ön eleme + pilot | 25 Oca – 7 Şub | H_cu, 10 kişilik pilot, OSF ön kaydı | — |
+| 3. Veri toplama | 8–28 Şub | En az 120 katılımcı | Katılımcı çağrısı |
+| 4. Analiz + model | 1–14 Mar | H1–H4, figürler | Medium yazı 2 |
+| 5. Yazma + yayın | 15 Mar – 4 Nis | Rapor, yazı 3, Zenodo DOI | Final paylaşımı |
+| Tampon | 5–18 Nis | Katılımcı toplama ya da morf yöntemi gecikirse | — |
+
+**Gerçekçi bitiş: 4 Nisan 2027, en geç 18 Nisan 2027.** Eski plan 18 Nisan'da bitiyordu ve buna kurul süresi (haftalar ya da aylar, belirsiz) ekleniyordu. Artık kritik yol katılımcı toplama. Varsayım: Aralık–Ocak'ta haftada birkaç saat çalışılıyor. Haftada 1–2 saatle kalınırsa Faz 1 25 Ocak'a taşar ve bitiş tampona, yani 18 Nisan'a kayar.
 
 ---
 

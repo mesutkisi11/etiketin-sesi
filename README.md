@@ -2,9 +2,11 @@
 
 Aynı belirsiz sesi farklı isimlerle dinlettiğimizde insanların hoşluk/rahatsızlık puanı ne kadar değişiyor, bu değişimi sesin hangi akustik özellikleri büyütüp küçültüyor ve yapay zekâ bu "etiket etkisini" önceden tahmin edebilir mi?
 
-> Durum: **Faz 0 — hazırlık.** Henüz veri toplanmadı; sonuç iddiası yok.
+Kişisel, açık kaynak bir araştırma projesi: yapay zekâyla gerçek bir araştırma yapıp süreci şeffafça göstermek. Süreç günlüğü: [docs/surec-gunlugu.md](docs/surec-gunlugu.md)
+
+> Durum: **Faz 1 — uyaran hazırlığı.** Henüz veri toplanmadı; sonuç iddiası yok.
 >
-> ⚠️ **Veri toplamadan önce etik kurul onayı gereklidir.** Bu, ön eleme anketi, etiket değerlik anketi ve pilot dahil, insan katılımcıyla yapılan her adım için geçerlidir. Deneyde kasıtlı olarak yanlış etiketler (aldatma) kullanıldığından deney sonunda bilgilendirme (debriefing) zorunludur.
+> **Etik:** Kurumsal etik kurul onayı yok, hakemli dergi yayını hedeflenmiyor. Şu korumalar her veri toplamada (ön eleme, değerlik anketi, pilot, ana deney) zorunlu ve deney uygulamasına gömülü: bilgilendirilmiş onam; deney sonunda gerçek amacın açıklanması (debriefing) ve veriyi geri çekme hakkı; kişisel tanımlayıcı veri toplanmaması (KVKK); 18 yaş altı katılımcı alınmaması; ses seviyesi ve pürüzlülük üst sınırı; rahatsızlık hissedenler için "atla / bitir" seçeneği. Ayrıntılar: [tasarım incelemesi, madde 5](docs/tasarim-incelemesi.md).
 
 ## Hipotezler
 
@@ -47,7 +49,7 @@ Stable Audio Open erişimi kısıtlı bir modeldir: [model sayfasında](https://
 # 1. Uyaran üretimi: her çift için 5 morf düzeyi × 10 tohum
 python stimuli/generate.py --alphas 0 0.25 0.5 0.75 1 --seeds 10 --out stimuli/raw
 
-# 2. Deneye hazır hale getirme: 4 sn, mono, -30 LUFS (darbeli sesler için tepe payı), 50 ms yumuşatma
+# 2. Deneye hazır hale getirme: 4 sn, mono, -33 LUFS, true peak ≤ -1 dBTP (darbeli sesler için tepe payı), 50 ms yumuşatma
 python stimuli/mix_normalize.py prepare stimuli/raw stimuli/final
 
 # 3. Akustik özellikler

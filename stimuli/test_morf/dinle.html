@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Morf Dinleme Testi</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 32px auto; padding: 0 16px; background: #f7f7f5; color: #222; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  p.sub { color: #666; margin-top: 0; }
+  .card { background: #fff; border: 2px solid #e2e2e2; border-radius: 10px; padding: 14px 16px; margin: 12px 0; transition: border-color .2s, background .2s; }
+  .card.playing { border-color: #2b7a4b; background: #eef8f1; }
+  .row { display: flex; align-items: baseline; gap: 10px; }
+  .num { font-size: 26px; font-weight: 700; width: 30px; }
+  .name { font-size: 17px; font-weight: 600; }
+  .file { color: #888; font-size: 12px; font-family: monospace; }
+  .bar { height: 8px; border-radius: 4px; margin: 8px 0; background: linear-gradient(90deg, #3b82c4 var(--a), #d9822b var(--a)); }
+  audio { width: 100%; margin-top: 6px; }
+  button { font-size: 15px; padding: 8px 14px; border-radius: 8px; border: 1px solid #2b7a4b; background: #2b7a4b; color: #fff; cursor: pointer; }
+  .now { font-weight: 600; color: #2b7a4b; min-height: 1.4em; }
+</style>
+</head>
+<body>
+<h1>Yağmur ↔ Kızartma morf testi</h1>
+<p class="sub">Aynı tohum, 9 düzey (0.55–0.70 geçiş bölgesi taraması). Çubuk: mavi = yağmur payı, turuncu = kızartma payı.</p>
+<button id="all">▶ Hepsini sırayla çal</button>
+<p class="now" id="now"></p>
+<div id="list"></div>
+<script>
+const items = [
+  ["crackle_lin_a000_s000.wav", "Saf yağmur", 0],
+  ["crackle_lin_a025_s000.wav", "Yağmura yakın", 25],
+  ["crackle_lin_a050_s000.wav", "Orta nokta (eski)", 50],
+  ["crackle_lin_a055_s000.wav", "Yeni ara düzey", 55],
+  ["crackle_lin_a060_s000.wav", "Yeni ara düzey", 60],
+  ["crackle_lin_a065_s000.wav", "Yeni ara düzey", 65],
+  ["crackle_lin_a070_s000.wav", "Yeni ara düzey", 70],
+  ["crackle_lin_a075_s000.wav", "Kızartmaya yakın", 75],
+  ["crackle_lin_a100_s000.wav", "Saf kızartma", 100],
+];
+const list = document.getElementById("list");
+const now = document.getElementById("now");
+const players = items.map(([file, label, a], i) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `<div class="row"><span class="num">${i + 1}</span><span class="name">${label} — α = ${(a / 100).toFixed(2)}</span></div>
+    <div class="bar" style="--a:${100 - a}%"></div><div class="file">${file}</div><audio controls preload="auto" src="${file}"></audio>`;
+  list.appendChild(card);
+  const audio = card.querySelector("audio");
+  audio.addEventListener("play", () => {
+    players.forEach(p => { if (p.audio !== audio) p.audio.pause(); p.card.classList.remove("playing"); });
+    card.classList.add("playing");
+    now.textContent = `Şu an çalıyor: ${i + 1}. ses — ${label}`;
+  });
+  audio.addEventListener("ended", () => card.classList.remove("playing"));
+  return { audio, card };
+});
+document.getElementById("all").addEventListener("click", async () => {
+  for (const p of players) {
+    p.audio.currentTime = 0;
+    await p.audio.play();
+    await new Promise(r => p.audio.addEventListener("ended", r, { once: true }));
+    await new Promise(r => setTimeout(r, 800));
+  }
+  now.textContent = "Bitti.";
+});
+</script>
+</body>
+</html>

@@ -10,3 +10,6 @@ stimuli/mixes/
 data/raw/
 *.wav
 !stimuli/final/*.wav
+
+# kör dinleme kopyaları ve anahtarı (make_blind_test.py ile yeniden üretilir)
+stimuli/**/kor/
